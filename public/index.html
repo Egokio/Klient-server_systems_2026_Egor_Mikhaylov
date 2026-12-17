@@ -48,24 +48,37 @@
     </section>
     <section aria-labelledby="otsing">
       <h2 id="otsing">Otsing</h2>
-      <form method="get" action="index.html">
+      <form id="search" novalidate>
         <fieldset>
           <legend>Otsingu tingimused</legend>
+          <p><label for="search-text">Nimi või koht</label>
+            <input type="search" id="search-text" name="search"></p>
           <p><label for="date-from">Alates</label> <input type="date" id="date-from" name="from"></p>
           <p><label for="seat-count">Vabu kohti vähemalt</label> <input type="number" id="seat-count" name="available" min="0"></p>
           <p><label for="sort-order">Sorteeri</label>
             <select id="sort-order" name="sort">
-              <option value="date">Kuupäev</option>
-              <option value="available">Vabad kohad</option>
+              <option value="start">Kuupäev</option>
+              <option value="free">Vabad kohad</option>
+              <option value="price">Hind</option>
+            </select>
+            <label for="dir">Järjekord</label>
+            <select id="dir" name="dir">
+              <option value="asc">Kasvav</option>
+              <option value="desc">Kahanev</option>
             </select>
           </p>
           <p><input type="checkbox" id="available-only" name="availableOnly" value="1"> <label for="available-only">Ainult vabade kohtadega</label></p>
-          <p><label for="contact-email">E-post</label> <input type="email" id="contact-email" name="email"></p>
           <button class="btn btn-primary" type="submit">Otsi</button>
+          <button type="button" id="clear">Tühjenda</button>
         </fieldset>
       </form>
+      <p role="status" id="status"></p>
+      <ul id="events" class="cards"></ul>
+      <p role="status" id="info"></p>
+      <details><summary>Klõpsu katse</summary><p id="phases"></p></details>
     </section>
   </main>
   <footer><p>Piletikassa · Õppeprojekt</p></footer>
+  <script type="module" src="events.js"></script>
 </body>
 </html>
