@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="et">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="layers.css">
+<title>Keel ja silumine</title>
+<main>
+  <h1>Keel ja silumine</h1>
+  <pre id="log"></pre>
+  <a href="#silumine">Silumisrežiim</a>
+  <button id="test">Proovi tavapiletit ja VIP-piletit</button>
+</main>
+<script type="module">
+  import { freeText, price, withVat, createCart, seatLabel } from './format.js';
+  import { scopeDemo, hoisting, comparisons, prototypeChain } from './language-tool.js';
+  const print = x => document.querySelector('#log').textContent += JSON.stringify(x) + '\n';
+  print(scopeDemo(3));
+  print(hoisting());
+  print(comparisons());
+  print(prototypeChain());
+  print([0, 4, null, -1].map(freeText));
+  const cart = createCart();
+  cart.add('tava', 2);
+  print([cart.total(), typeof cart.rows, seatLabel('B', 7), withVat(10)]);
+  try { price('puudub'); } catch (error) { print(error.name); }
+  document.querySelector('#test').onclick = () => print([price('tava'), price('vip', 2, 1, 3)]);
+</script>
+</html>
