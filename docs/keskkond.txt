@@ -1,0 +1,18 @@
+Arenduskeskkonna kontroll
+
+Nimi: Egor Mikhaylov
+Kuupäev: 2026-12-17
+
+C:\> node --version
+v26.15.0
+
+C:\> npm --version
+11.21.3
+
+C:\> git --version
+git version 2.55.0.windows.3
+
+C:\> git init
+Initialized empty Git repository in C:/Users/Root/Desktop/klient-server süsteemid/C01/C01_Piletikassa/.git/
+
+Märkus: Node.js, npm ja Git on paigaldatud ning töötavad.
