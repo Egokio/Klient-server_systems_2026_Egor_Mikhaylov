@@ -1,6 +1,8 @@
 @layer base, framework, components, ours, exception;
 @import url("style-1.css") layer(base);
 
+@import url("layout.css");
+
 @layer base {
   :root {
     color-scheme: light;

@@ -1,0 +1,44 @@
+@layer ours {
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; }
+  header, main, footer {
+    inline-size: min(100% - 2rem, 60rem);
+    margin-inline: auto;
+    padding-block: 1rem;
+  }
+  header, footer { border-block-end: 1px solid var(--line); }
+  h1 { font-size: clamp(1.75rem, 1rem + 2.5vw, 3rem); }
+  h2 { font-size: clamp(1.35rem, 1rem + 1.2vw, 2rem); }
+  p { max-inline-size: min(100%, 65ch); }
+  section { margin-block-end: 2rem; }
+  .cards {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+    list-style: none;
+    padding: 0;
+  }
+  .cards > li, .cards article {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+  }
+  .cards article {
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-inline-start: .4rem solid var(--brand);
+    border-radius: var(--radius);
+  }
+  .cards p { margin: 0; }
+  @container (min-width: 36rem) {
+    .cards article { padding: 1.5rem; }
+  }
+  .table-wrap { overflow-x: auto; }
+  table { inline-size: 100%; border-collapse: collapse; }
+  caption, th, td { text-align: start; padding: .5rem; }
+  th, td { border-block-end: 1px solid var(--line); }
+  fieldset { min-inline-size: 0; margin: 0 0 1rem; }
+  input, select, button { max-inline-size: 100%; padding: .3em .6em; border-radius: var(--radius); }
+  button { background: var(--brand); color: var(--surface); border: 0; cursor: pointer; }
+}
