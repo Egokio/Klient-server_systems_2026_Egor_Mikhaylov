@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="et">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="layers.css">
+<title>DOM-i katse</title>
+<main>
+  <h1>DOM-i katse</h1>
+  <pre id="log"></pre>
+  <p id="status"></p><ul id="events"></ul>
+  <ul id="test"></ul>
+</main>
+<script type="module">
+  import { events, list } from './stats.js';
+  import { setState, readState } from './view.js';
+  import { row } from './row-builder.js';
+  const log = text => document.querySelector('#log').textContent += text + '\n';
+  const test = document.querySelector('#test');
+  const example = list(events)[0];
+  for (const method of ['tsükkel', 'replaceChildren', 'fragment']) {
+    test.replaceChildren();
+    const start = performance.now();
+    const rows = Array.from({length: 2000}, (_, id) => row({...example, id}));
+    if (method === 'tsükkel') {
+      for (const item of rows) test.appendChild(item);
+    } else if (method === 'replaceChildren') {
+      test.replaceChildren(...rows);
+    } else {
+      const fragment = document.createDocumentFragment();
+      for (const item of rows) fragment.appendChild(item);
+      test.appendChild(fragment);
+    }
+    log(method + ' ' + (performance.now() - start).toFixed(2) + ' ms, ridu ' + test.childElementCount);
+  }
+  for (const live of [true, false]) {
+    test.replaceChildren();
+    for (let i = 0; i < 10; i++) test.append(document.createElement('li'));
+    const items = live ? test.children : test.querySelectorAll('li');
+    for (let i = 0; i < items.length; i++) items[i].remove();
+    log((live ? 'Elav ' : 'Staatiline ') + test.childElementCount);
+  }
+  function check(changes) {
+    setState(changes);
+    log(document.querySelector('#status').textContent);
+  }
+  check({events});
+  check({loading: false, search: 'xyz'});
+  check({search: 'TARTU'});
+  check({search: 'film'});
+  const copy = readState();
+  copy.events[0].name = 'Muutus';
+  log('Algne nimi ' + readState().events[0].name);
+</script>
+</html>
