@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="et">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Piletikassa</title>
+</head>
+<body>
+  <header>
+    <h1>Piletikassa</h1>
+    <nav><a href="#sundmused">Sündmused</a> | <a href="#otsing">Otsing</a></nav>
+  </header>
+  <main>
+    <section id="sundmused">
+      <h2>Sündmused</h2>
+      <table>
+        <caption>Tulevased sündmused</caption>
+        <thead>
+          <tr><th scope="col">Sündmus</th><th scope="col">Kuupäev</th><th scope="col">Algus</th><th scope="col">Toimumiskoht</th><th scope="col">Vabu kohti</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Kontsert</td><td>12.01.2027</td><td>19:00</td><td>Narva</td><td>42</td></tr>
+          <tr><td>Teatriõhtu</td><td>15.01.2027</td><td>18:30</td><td>Tartu</td><td>18</td></tr>
+          <tr><td>Filmiõhtu</td><td>20.01.2027</td><td>20:00</td><td>Tallinn</td><td>0</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section id="otsing">
+      <h2>Otsing</h2>
+      <form method="get" action="index.html">
+        <fieldset>
+          <legend>Otsingu tingimused</legend>
+          <p><label for="date-from">Alates</label> <input type="date" id="date-from" name="from"></p>
+          <p><label for="seat-count">Vabu kohti vähemalt</label> <input type="number" id="seat-count" name="available" min="0"></p>
+          <p><label for="sort-order">Sorteeri</label>
+            <select id="sort-order" name="sort">
+              <option value="date">Kuupäev</option>
+              <option value="available">Vabad kohad</option>
+            </select>
+          </p>
+          <p><input type="checkbox" id="available-only" name="availableOnly" value="1"> <label for="available-only">Ainult vabade kohtadega</label></p>
+          <p><label for="contact-email">E-post</label> <input type="email" id="contact-email" name="email"></p>
+          <button type="submit">Otsi</button>
+        </fieldset>
+      </form>
+    </section>
+  </main>
+  <footer><p>Piletikassa</p></footer>
+</body>
+</html>

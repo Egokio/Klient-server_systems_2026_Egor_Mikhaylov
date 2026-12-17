@@ -1,0 +1,15 @@
+Ülesanne 6 - vormi saatmise tulemus
+
+GET, märgitud märkeruut: http://127.0.0.1:3000/index.html?from=2027-01-12&available=2&sort=date&availableOnly=1&email=
+GET, märkimata märkeruut: http://127.0.0.1:3000/index.html?from=2027-01-12&available=2&sort=date&email=
+
+1. Võtmed tulevad name-atribuudist. id seob välja sildiga.
+2. availableOnly=1 saadetakse ainult siis, kui märkeruut on märgitud.
+3. Tühi e-posti väli saadetakse kujul email=.
+
+POST, aadressiriba: http://127.0.0.1:3000/index.html
+POST, vormi andmed (Network → Payload): from=2027-01-12&available=2&sort=date&availableOnly=1&email=
+POST-i korral on vormi andmed päringu kehas, mitte aadressiribal.
+Avalehel jäi vormi meetodiks GET. POST-i katse tehti ajutise kohaliku serveriga.
+
+W3C Nu Html Checker: 0 viga; 0 hoiatust.
