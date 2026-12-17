@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="et">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="layers.css">
+<title>Hoidla katse</title>
+<main>
+  <h1>Hoidla katse</h1>
+  <pre id="log"></pre>
+  <button id="mark">Lisa katsemärk</button>
+  <button id="clear">Kustuta katsemärk</button>
+  <p id="origin"></p>
+  <iframe title="Keelatud hoidla" sandbox="allow-scripts" srcdoc="<script>
+    try { localStorage.getItem('katse'); }
+    catch (error) { document.write(error.name); }
+  </script>"></iframe>
+</main>
+<script type="module">
+  import { read, save, remove } from './draft.js';
+  const log = text => document.querySelector('#log').textContent += text + '\n';
+  const full = { setItem() { throw new DOMException('Täis', 'QuotaExceededError'); } };
+  const blocked = { getItem() { throw new DOMException('Keelatud', 'SecurityError'); } };
+  log('Täis ' + save({}, full));
+  log('Keelatud ' + read(blocked));
+  const test = {
+    value: '{',
+    getItem() { return this.value; },
+    setItem(key, value) { this.value = String(value); },
+    removeItem() { this.value = null; }
+  };
+  log('Katkine JSON ' + read(test));
+  test.value = '{"version":1,"data":{}}';
+  log('Vana versioon ' + read(test) + ', kustutatud ' + (test.value === null));
+  save({ count: 2 }, test);
+  log('Uus kirje ' + read(test).count);
+  remove(test);
+  log('Pärast kustutamist ' + read(test));
+
+  const key = 'piletikassa:c03:katse';
+  function check(action) {
+    const output = document.querySelector('#origin');
+    try {
+      if (action === 'add') localStorage.setItem(key, { a: 1 });
+      if (action === 'clear') localStorage.removeItem(key);
+      output.textContent = location.origin + ' → ' + localStorage.getItem(key);
+    } catch (error) { output.textContent = error.name; }
+  }
+  document.querySelector('#mark').onclick = () => check('add');
+  document.querySelector('#clear').onclick = () => check('clear');
+  check();
+</script>
+</html>
