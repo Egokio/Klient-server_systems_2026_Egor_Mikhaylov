@@ -1,0 +1,6 @@
+body, input, select, button { color: #222; background: #fff; font: 1rem/1.5 system-ui; }
+a { color: #005a70; }
+footer, caption { color: #555; }
+.skip { position: absolute; inset-block-start: -10rem; }
+.skip:focus { inset-block-start: 1rem; background: #fff; padding: .5rem; }
+:focus-visible { outline: 3px solid #005a70; outline-offset: 3px; }

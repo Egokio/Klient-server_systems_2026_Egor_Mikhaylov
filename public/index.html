@@ -4,29 +4,48 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Piletikassa</title>
+  <link rel="stylesheet" href="style-1.css">
 </head>
 <body>
+  <a class="skip" href="#sisu">Liigu põhisisu juurde</a>
   <header>
     <h1>Piletikassa</h1>
-    <nav><a href="#sundmused">Sündmused</a> | <a href="#otsing">Otsing</a></nav>
+    <nav aria-label="Peamenüü">
+      <a href="#sundmused">Sündmused</a> · <a href="#otsing">Otsing</a>
+    </nav>
   </header>
-  <main>
-    <section id="sundmused">
-      <h2>Sündmused</h2>
+  <main id="sisu" tabindex="-1">
+    <section aria-labelledby="valik">
+      <h2 id="valik">Soovitame</h2>
+      <ul class="cards">
+        <li><article>
+          <h3>Kontsert</h3>
+          <p>12. jaanuar kell 19.00 · Narva</p>
+          <strong>42 vaba kohta</strong>
+        </article></li>
+        <li><article>
+          <h3>Teatriõhtu</h3>
+          <p>15. jaanuar kell 18.30 · Tartu</p>
+          <strong>18 vaba kohta</strong>
+        </article></li>
+      </ul>
+    </section>
+    <section aria-labelledby="sundmused">
+      <h2 id="sundmused">Sündmused</h2>
       <table>
         <caption>Tulevased sündmused</caption>
         <thead>
           <tr><th scope="col">Sündmus</th><th scope="col">Kuupäev</th><th scope="col">Algus</th><th scope="col">Toimumiskoht</th><th scope="col">Vabu kohti</th></tr>
         </thead>
         <tbody>
-          <tr><td>Kontsert</td><td>12.01.2027</td><td>19:00</td><td>Narva</td><td>42</td></tr>
-          <tr><td>Teatriõhtu</td><td>15.01.2027</td><td>18:30</td><td>Tartu</td><td>18</td></tr>
-          <tr><td>Filmiõhtu</td><td>20.01.2027</td><td>20:00</td><td>Tallinn</td><td>0</td></tr>
+          <tr><th scope="row">Kontsert</th><td>12.01.2027</td><td>19:00</td><td>Narva</td><td>42</td></tr>
+          <tr><th scope="row">Teatriõhtu</th><td>15.01.2027</td><td>18:30</td><td>Tartu</td><td>18</td></tr>
+          <tr><th scope="row">Filmiõhtu</th><td>20.01.2027</td><td>20:00</td><td>Tallinn</td><td>0</td></tr>
         </tbody>
       </table>
     </section>
-    <section id="otsing">
-      <h2>Otsing</h2>
+    <section aria-labelledby="otsing">
+      <h2 id="otsing">Otsing</h2>
       <form method="get" action="index.html">
         <fieldset>
           <legend>Otsingu tingimused</legend>
@@ -45,6 +64,6 @@
       </form>
     </section>
   </main>
-  <footer><p>Piletikassa</p></footer>
+  <footer><p>Piletikassa · Õppeprojekt</p></footer>
 </body>
 </html>
