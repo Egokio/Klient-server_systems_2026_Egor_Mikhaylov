@@ -1,0 +1,12 @@
+$primary: #0b3d52;
+$border-radius: .5rem;
+$btn-padding-x: 1.25rem;
+$enable-gradients: false;
+
+@import "bootstrap/scss/functions";
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/variables-dark";
+@import "bootstrap/scss/maps";
+@import "bootstrap/scss/mixins";
+@import "bootstrap/scss/root";
+@import "bootstrap/scss/buttons";

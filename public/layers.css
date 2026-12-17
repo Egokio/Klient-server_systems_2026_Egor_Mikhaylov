@@ -1,6 +1,7 @@
 @layer base, framework, components, ours, exception;
 @import url("style-1.css") layer(base);
 
+@import url("template.css") layer(framework);
 @import url("layout.css");
 
 @layer base {
@@ -35,7 +36,7 @@
   :is(h2, h3) { color: var(--brand); }
 }
 @layer ours {
-  body, input, select, button, .skip:focus {
+  body, input, select, .skip:focus {
     background: var(--surface);
     color: var(--text);
   }

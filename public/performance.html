@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="et">
+<head>
+  <meta charset="utf-8">
+  <title>5000 kaarti</title>
+  <style>
+    .card { padding: 8px; }
+    div { border-bottom: 1px solid #aaa; }
+    * p { margin: 0; }
+    #nest .card p { color: #005a70; }
+    #auto:target .card {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 18px;
+    }
+  </style>
+</head>
+<body id="auto">
+  <a href="performance.html">Tavaline</a>
+  <a href="#auto">Ainult nähtav osa</a>
+  <main id="nest"></main>
+  <script>
+    // Ühesugused näidiskaardid kahe laadimise võrdlemiseks.
+    const list = document.getElementById('nest');
+    let html = '';
+    for (let i = 1; i <= 5000; i++) {
+      html += '<div class="card"><p>Kontsert ' + i + '</p></div>';
+    }
+    list.innerHTML = html;
+  </script>
+</body>
+</html>
