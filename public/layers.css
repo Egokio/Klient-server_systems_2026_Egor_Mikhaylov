@@ -1,0 +1,48 @@
+@layer base, framework, components, ours, exception;
+@import url("style-1.css") layer(base);
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --paper: #fff;
+    --ink: #222;
+    --muted: #555;
+    --line: #b5c6cb;
+    --accent: #005a70;
+    --error: #96231c;
+    --step: .5rem;
+    --radius: .5rem;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { color-scheme: dark; }
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  :root {
+    --surface: light-dark(var(--paper), #142329);
+    --text: light-dark(var(--ink), #f5fafb);
+    --brand: light-dark(var(--accent), #8ee8ff);
+  }
+  :where(h1, h2, h3) { margin-block: 0; }
+}
+@layer framework {
+  .field { border-inline-start: 4px solid orange; }
+}
+@layer components {
+  .field { padding-inline-start: var(--step); }
+  :is(h2, h3) { color: var(--brand); }
+}
+@layer ours {
+  body, input, select, button, .skip:focus {
+    background: var(--surface);
+    color: var(--text);
+  }
+  a, a.skip:focus { color: var(--brand); }
+  footer, caption { color: light-dark(var(--muted), #c5d6dc); }
+  :focus-visible { outline-color: var(--brand); }
+  .field { border-inline-start: 4px solid var(--brand); }
+  .field:has([aria-invalid="true"]) label, .error {
+    color: light-dark(var(--error), #ffbfb9);
+  }
+  fieldset { border: 1px solid var(--line); border-radius: var(--radius); }
+}
