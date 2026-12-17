@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="et">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ostuvorm · Piletikassa</title>
+  <link rel="stylesheet" href="style-1.css">
+  <script defer src="validation.js"></script>
+  <script defer src="validation-api.js"></script>
+</head>
+<body>
+  <header><a href="index.html">Piletikassa</a></header>
+  <main>
+    <h1>Ostuvorm</h1>
+    <p>Harjutus. Kasuta näidisandmeid. Päris ostu ei tehta.</p>
+    <form id="purchase" method="post" novalidate>
+      <fieldset>
+        <legend>Ostja</legend>
+        <div class="field">
+          <label for="first">Eesnimi</label>
+          <input id="first" name="first" required minlength="2" aria-describedby="first-error">
+          <small class="error" id="first-error" aria-live="polite"></small>
+        </div>
+        <div class="field">
+          <label for="last">Perekonnanimi</label>
+          <input id="last" name="last" required minlength="2" aria-describedby="last-error">
+          <small class="error" id="last-error" aria-live="polite"></small>
+        </div>
+        <div class="field">
+          <label for="mail">E-post</label>
+          <input id="mail" name="email" type="email" required aria-describedby="mail-error">
+          <small class="error" id="mail-error" aria-live="polite"></small>
+        </div>
+        <div class="field">
+          <label for="repeat">Korda e-posti</label>
+          <input id="repeat" name="repeat" type="email" required aria-describedby="repeat-error">
+          <small class="error" id="repeat-error" aria-live="polite"></small>
+        </div>
+        <div class="field">
+          <label for="phone">Telefon (7–12 numbrit)</label>
+          <input id="phone" name="phone" type="tel" required pattern="[0-9]{7,12}" aria-describedby="phone-error">
+          <small class="error" id="phone-error" aria-live="polite"></small>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Piletid</legend>
+        <div class="field">
+          <label for="event">Sündmus</label>
+          <select id="event" name="event" required aria-describedby="event-error">
+            <option value="">Vali sündmus</option>
+            <option value="concert">Kontsert</option>
+            <option value="theatre">Teatriõhtu</option>
+          </select>
+          <small class="error" id="event-error" aria-live="polite"></small>
+        </div>
+        <div class="field">
+          <label for="count">Piletite arv (1–6)</label>
+          <input id="count" name="count" type="number" required min="1" max="6" step="1" aria-describedby="count-error">
+          <small class="error" id="count-error" aria-live="polite"></small>
+        </div>
+        <div class="field">
+          <input id="agree" name="agree" type="checkbox" required aria-describedby="agree-error">
+          <label for="agree">Kontrollisin andmeid</label>
+          <small class="error" id="agree-error" aria-live="polite"></small>
+        </div>
+      </fieldset>
+      <button type="submit">Kontrolli ostu</button>
+      <p role="status" id="result"></p>
+    </form>
+  </main>
+</body>
+</html>

@@ -4,3 +4,7 @@ footer, caption { color: #555; }
 .skip { position: absolute; inset-block-start: -10rem; }
 .skip:focus { inset-block-start: 1rem; background: #fff; padding: .5rem; }
 :focus-visible { outline: 3px solid #005a70; outline-offset: 3px; }
+.field { margin-block: .75rem; }
+.field:has([aria-invalid="true"]) label, .error { color: #96231c; }
+.error:not(:empty) { display: block; }
+:user-invalid { border-color: #96231c; }
