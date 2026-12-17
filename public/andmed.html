@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="et">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="layers.css">
+<title>Andmete kontroll</title>
+<main><h1>Andmete kontroll</h1><pre id="log"></pre></main>
+<script type="module">
+  import * as s from './stats.js';
+  const rows = s.events;
+  const ids = a => a.map(x => x.id);
+  const print = x => document.querySelector('#log').textContent += s.pack(x) + '\n';
+  print([s.allSoldOut([]), s.allSoldOut([{seats: 2, sold: 2}]), [].every(x => false)]);
+  print([ids(s.available(rows)), s.anyFree(rows), s.revenue(rows)]);
+  print(s.list(rows).map(x => [x.free, x.percent]));
+  print([ids(s.sortBy(rows, 'price')), ids(rows), [10,9,1].sort()]);
+  print([s.summary(s.findById(rows, 3)), s.organizerName(rows[1]), s.seatsText({seats: 0})]);
+  print([s.unpack(s.pack({a: null, b: undefined})), s.unpack('{')]);
+</script>
+</html>
