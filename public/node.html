@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="et">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C06 Piletikassa</title>
+<style>body{margin:2rem auto;max-width:40rem;padding:1rem;font:18px system-ui;color:#183452}a{color:#00685b}pre{background:#eef5f4;padding:1rem}</style>
+<h1>Piletikassa</h1>
+<p><a href="/api/events">Sündmused</a> · <a href="/api/events/popular">Populaarsed</a> · <a href="/api/health">Serveri olek</a></p>
+<h2>Brauseri globaalid</h2><pre></pre>
+<script>
+function envVars() {
+  const result = {};
+  for (const key of ['window','document','localStorage','process','Buffer','fetch','URL','JSON']) {
+    try { result[key] = typeof globalThis[key]; }
+    catch (error) { result[key] = error.name; }
+  }
+  return result;
+}
+document.querySelector('pre').textContent = JSON.stringify(envVars(),null,2);
+</script>
+</html>
