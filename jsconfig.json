@@ -2,6 +2,7 @@
   "compilerOptions": {
     "allowJs": true,
     "checkJs": true,
+    "maxNodeModuleJsDepth": 0,
     "noEmit": true,
     "strict": true,
     "target": "ES2022",

@@ -1,0 +1,26 @@
+# Õppenäide väljaspool aktiivsete töövoogude kausta
+name: C15 eelvaade
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --prefix deploy/app --ignore-scripts
+      - run: node --test test/c15.test.js
+  preview:
+    needs: test
+    if: success()
+    environment: preview
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'Kontroll valmis'
