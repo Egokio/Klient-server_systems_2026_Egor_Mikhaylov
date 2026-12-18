@@ -1,0 +1,7 @@
+FROM node:24
+WORKDIR /app
+COPY . .
+RUN npm install --ignore-scripts && npm run build
+ENV NODE_ENV=production CONTAINER=yes
+USER node
+CMD ["node", "main.cjs"]
