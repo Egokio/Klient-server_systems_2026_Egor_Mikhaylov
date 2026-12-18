@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="et">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="layers.css">
+<title>Piletikaart</title>
+<style>
+  h3 { color: red; }
+  ticket-card::part(button) { border-radius: .5rem; }
+</style>
+<main>
+  <a href="index.html">Piletikassa</a>
+  <h1>Piletikaart</h1>
+  <h2>Kohad</h2>
+  <h3>Lehe pealkiri</h3>
+  <ticket-card name="Kontsert" free="9"></ticket-card>
+  <p><button id="change">Muuda vabade kohtade arvu</button>
+    <button id="connect">Eemalda ja lisa kaart uuesti</button></p>
+  <p id="result" role="status"></p>
+  <div id="seats"></div>
+  <h2>Laadimise järjekord</h2>
+  <pre id="order"></pre>
+  <p id="colors"></p>
+  <p id="strict"></p>
+</main>
+<script type="importmap">
+  {"imports": {"mall": "./card-template.js", "kaart": "./ticket-card.js"}}
+</script>
+<script defer src="defer.js"></script>
+<script async src="async.js"></script>
+<script type="module">
+  import 'kaart';
+  document.querySelector('#order').textContent += 'module\n';
+  const card = document.querySelector('ticket-card');
+  const outside = document.querySelector('h3');
+  const inside = card.shadowRoot.querySelector('h3');
+  document.querySelector('#colors').textContent = 'Leht ' + getComputedStyle(outside).color +
+    ' ja kaart ' + getComputedStyle(inside).color;
+  try { puuduvMuutujaC03 = 1; }
+  catch (error) { document.querySelector('#strict').textContent = 'Moodul: ' + error.name; }
+
+  document.querySelector('#change').onclick = () => {
+    card.setAttribute('free', card.getAttribute('free') === '9' ? '0' : '9');
+  };
+  document.querySelector('#connect').onclick = () => {
+    card.remove();
+    outside.after(card);
+  };
+  let clicks = 0;
+  document.addEventListener('vali-pilet', async e => {
+    const result = document.querySelector('#result');
+    clicks++;
+    result.textContent = e.detail + ' · sündmusi ' + clicks;
+    try {
+      const { showSeats } = await import('./seatmap.js');
+      showSeats(document.querySelector('#seats'));
+    } catch { result.textContent = 'Saaliplaani ei saanud laadida.'; }
+  });
+</script>
+</html>
