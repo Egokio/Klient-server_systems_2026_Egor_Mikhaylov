@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="et">
+<meta charset="utf-8">
+<title>Piletikassa</title>
+<h1>Piletikassa · kohalik demo</h1>
+<p id="info">Laen üritusi…</p>
+<script>
+const info = document.querySelector('#info')
+fetch('http://127.0.0.1:8080/v1/projects/demo-piletikassa/databases/(default)/documents/events')
+  .then(response => {
+    if (!response.ok) throw Error()
+    return response.json()
+  })
+  .then(data => {
+    info.textContent = (data.documents || []).map(doc => doc.fields.title.stringValue).join(', ') || 'Üritusi pole'
+  })
+  .catch(() => { info.textContent = 'Üritusi ei saanud laadida' })
+</script>
+</html>

@@ -1,0 +1,14 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /events/{id}/{name} {
+      function omanik() {
+        return request.auth != null && request.auth.token.email_verified == true
+          && request.auth.token.role == 'organizer' && request.auth.token.eventId == id;
+      }
+      allow get, delete: if omanik();
+      allow create: if omanik() && request.resource.size <= 2097152
+        && request.resource.contentType.matches('image/(png|jpeg)');
+    }
+  }
+}
