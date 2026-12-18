@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="et">
+<meta charset="utf-8">
+<title>C04 HTTP katse</title>
+<style>body{font:18px system-ui;margin:2rem}button{padding:.6rem;margin:.2rem}pre{white-space:pre-wrap}</style>
+<h1>Piletikassa HTTP katse</h1>
+<button onclick="ask('/api/events')">Sündmused</button>
+<button onclick="ask('/sea','POST')">Sea küpsised</button>
+<button onclick="ask('/cors')">Kohalik</button>
+<button onclick="ask(other+'/cors')">Ilma tunnusteta</button>
+<button onclick="ask(other+'/cors','GET','include')">Tunnustega</button>
+<button onclick="ask(other+'/cors','PUT')">PUT</button>
+<button onclick="ask(other+'/kinni')">Ilma CORSita</button>
+<button onclick="ask('/kustuta','POST')">Kustuta katseküpsised</button>
+<pre id="result" role="status"></pre>
+<script>
+const other = 'http://localhost:3005';
+async function ask(url, method='GET', credentials='same-origin') {
+  const result = document.querySelector('#result');
+  try {
+    const response = await fetch(url, {method, credentials});
+    const names = document.cookie.split('; ').filter(c => c.startsWith('c04_')).map(c => c.split('=')[0]);
+    result.textContent = 'JS ' + names.join(', ') + '\n' + response.status + ' ' + await response.text();
+  } catch (error) { result.textContent = error.message; }
+}
+</script>
+</html>
