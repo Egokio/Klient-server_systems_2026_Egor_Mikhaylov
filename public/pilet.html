@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="et">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C05 Piletikassa</title>
+<style>
+body{font:1rem/1.5 system-ui;margin:3rem auto;max-width:42rem;padding:0 1rem;color:#142944}
+button,select{font:inherit;padding:.5rem;margin:.25rem 0;border:1px solid #476381;border-radius:.4rem}
+button{background:#164b60;color:white;cursor:pointer}button:disabled{opacity:.6}
+section{border-left:5px solid #238678;padding:1rem;background:#edf8f6;margin:1rem 0}
+</style>
+<h1>Piletikassa</h1>
+<p>Õppekatse · päris ostu ei tehta</p>
+<label>Vastus <select id="mode">
+<option value="">Tavaline</option><option value="?slow=900">Aeglane</option>
+<option value="?empty">Tühi</option><option value="?err">Serveri viga</option>
+<option value="?broken">Vigane JSON</option><option value="?retry">Kolmas õnnestub</option>
+</select></label>
+<button id="load">Näita sündmusi</button>
+<section role="status"><div id="result">Vali tegevus</div><button hidden id="again">Proovi uuesti</button></section>
+<button id="ticket">Näita näidispiletit</button>
+<button id="buy">Proovi ostu</button>
+<p id="worker"></p>
+<script type="module">
+import {makeApi} from './api.js';
+import {stateFromData} from './request.js';
+const api = makeApi();
+const result = document.querySelector('#result');
+const again = document.querySelector('#again');
+const buy = document.querySelector('#buy');
+let current;
+async function show(action) {
+  current?.abort();
+  const controller = new AbortController();
+  current = controller;
+  const start = performance.now();
+  again.hidden = true;
+  result.textContent = 'Laadin…';
+  try {
+    if (action === 'buy') {
+      buy.disabled = true;
+      const order = await api.buyTickets({event:1,qty:1});
+      if (controller === current) result.textContent = 'Näidisost ' + order.number;
+    } else if (action === 'ticket') {
+      const ticket = await api.ticket(1);
+      if (controller === current) result.textContent = 'Näidispilet · ' + ticket.name + ' · koht ' + ticket.seat;
+    } else {
+      const rows = await api.events(document.querySelector('#mode').value,controller.signal);
+      if (controller !== current) return;
+      const state = stateFromData(rows);
+      result.textContent = state.message || 'Sündmused';
+      for (const row of rows) {
+        const p = document.createElement('p');
+        p.textContent = row.name + ' · ' + (row.soldOut ? 'Välja müüdud' : row.free + ' vaba');
+        result.append(p);
+      }
+      result.append(Math.round(performance.now()-start) + ' ms');
+    }
+  } catch (error) {
+    if (controller !== current || error.kind === 'abort') return;
+    result.textContent = error.forUser || 'Tekkis viga';
+    again.hidden = action === 'buy';
+    again.onclick = () => show(action);
+  } finally { if (action === 'buy') buy.disabled = false; }
+}
+document.querySelector('#load').onclick = () => show('list');
+document.querySelector('#ticket').onclick = () => show('ticket');
+buy.onclick = () => show('buy');
+const worker = document.querySelector('#worker');
+if ('serviceWorker' in navigator) {
+  await navigator.serviceWorker.register('/sw.js');
+  await navigator.serviceWorker.ready;
+  worker.textContent = 'Vahemälu valmis';
+}
+</script>
+</html>
