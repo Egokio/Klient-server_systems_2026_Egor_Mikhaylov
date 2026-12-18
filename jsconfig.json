@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "target": "ES2022",
+    "module": "Node16",
+    "types": ["node"]
+  },
+  "include": ["security/injection.js", "security/xss.js", "security/csrf.js", "security/headers.js", "security/dependencies.js", "security/quality.js", "security/c12.js"]
+}
