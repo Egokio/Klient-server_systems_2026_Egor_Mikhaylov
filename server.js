@@ -8,4 +8,5 @@ const config = readConfig();
 installProcessGuards();
 const events = await readEvents();
 const app = createApp(createStore(events),process.env.NODE_ENV === 'development');
-app.listen(config.port,'127.0.0.1',() => console.log(configForLog(config)));
+const host = process.env.WEBSITE_INSTANCE_ID ? '0.0.0.0' : '127.0.0.1';
+app.listen(config.port,host,() => console.log(configForLog(config)));
