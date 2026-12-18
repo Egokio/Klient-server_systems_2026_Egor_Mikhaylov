@@ -45,10 +45,13 @@ module.exports={makeAuth,readCookie,requireSignIn,ROLES,may,requirePermission,ma
 // Kohalik näidis. Ainult ajutised õppeandmed.
 if(require.main===module){
   const app=require('express')()
+  app.disable('x-powered-by')
+  const {securityHeaders}=require('./headers')
   const s=require('./session')
   const store=s.makeMemoryStore()
   const users=new Map([[1,{id:1,role:'buyer'}]])
   app.use((req,res,next)=>{
+    res.set(securityHeaders())
     res.set('Cache-Control','no-store')
     if(req.headers.host!=='localhost:3011') return res.sendStatus(400)
     if(req.method==='POST' && req.headers.origin!=='http://localhost:3011') return res.sendStatus(403)
@@ -68,7 +71,7 @@ if(require.main===module){
     store.remove(readCookie(req.headers.cookie,'__Host-session'))
     res.set('Set-Cookie',s.clearLine()).redirect(303,'/')
   })
-  app.get('/api/me',(req,res)=>res.json(req.user))
+  app.get('/api/me',(req,res)=>res.json({id:req.user.id,role:req.user.role}))
   app.get('/api/events/42',(req,res)=>res.json({name:'Kevadkontsert'}))
   app.get('/api/reports',requirePermission('report:read'),(req,res)=>res.send('Aruanne'))
   app.listen(3011,'127.0.0.1')
