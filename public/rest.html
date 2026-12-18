@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="et">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C07 Piletikassa</title>
+<style>
+body{max-width:44rem;margin:3rem auto;padding:1rem;font:17px/1.5 system-ui;color:#143453}
+button,input{border:1px solid #356875;padding:.6rem;font:inherit;border-radius:.4rem}
+button{background:#145d62;color:white;cursor:pointer}article{border-top:1px solid #adc6ce;padding:1rem 0}
+h2{font-size:1.15rem;margin:.2rem 0}p{margin:.6rem 0}
+</style>
+<h1>Piletikassa</h1>
+<form><label>Otsi sündmust <input id="q" type="search"></label> <button>Otsi</button></form>
+<p>Õppevaade · ostuandmed on väljamõeldud</p>
+<p id="info" role="status"></p><main></main>
+<script type="module">
+import {connectApi} from './api.js';
+const api = await connectApi();
+const info = document.querySelector('#info');
+const list = document.querySelector('main');
+async function show() {
+  info.textContent = 'Laadin…';
+  list.replaceChildren();
+  try {
+    const query = new URLSearchParams({q:document.querySelector('#q').value,sort:'price'});
+    const rows = await api.events('?'+query);
+    info.textContent = 'Leitud sündmusi: '+rows.length;
+    for (const row of rows) {
+      const article = document.createElement('article');
+      const title = document.createElement('h2');
+      title.textContent = row.name+' · '+row.venue+' · '+row.price+' €';
+      const seats = document.createElement('button');
+      seats.textContent = 'Vaata kohti';
+      seats.onclick = async () => {
+        try {
+          const map = await api.seatmap(row.id);
+          info.textContent = row.name+' · vabu kohti '+map.free+' / '+map.seats;
+        } catch (err) { info.textContent = err.forUser; }
+      };
+      article.append(title,seats);
+      list.append(article);
+    }
+  } catch (err) { info.textContent = err.forUser; }
+}
+document.querySelector('form').onsubmit = e=>{e.preventDefault();show();};
+show();
+</script>
+</html>

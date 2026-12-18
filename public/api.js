@@ -33,7 +33,7 @@ export function makeApi({base='/api', send=fetch, timeout=3000, attempts=3}={}) 
     async events(query='', signal) {
       const url = '/events' + query;
       const rows = signal ? await request(url,{signal}) : await get(url);
-      return rows.map(toEvent);
+      return (rows.rows ?? rows).map(toEvent);
     },
     async event(id) { return toEvent(await get('/events/'+id)); },
     seatmap(id) { return get('/events/'+id+'/seatmap'); },
@@ -51,4 +51,10 @@ export const RENDER_MODES = {
 export function renderMode({html, jsonRequests}) {
   if (html && jsonRequests === 0) return 'server';
   return jsonRequests === 1 ? 'client' : 'api_spa';
+}
+
+// C07 saab baas-URL-i serveri keskkonnast. C05 töötab endise kujuga edasi.
+export async function connectApi() {
+  const settings = await readResponse(await fetch('/settings'));
+  return makeApi({base:settings.base});
 }
