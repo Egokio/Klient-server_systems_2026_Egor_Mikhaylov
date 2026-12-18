@@ -1,0 +1,12 @@
+{
+  "name": "piletikassa-c15",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node --check server.js && node -e \"require('node:fs').copyFileSync('server.js','main.cjs')\"",
+    "start": "node main.cjs"
+  },
+  "dependencies": {
+    "express": "5.3.0"
+  }
+}
