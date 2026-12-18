@@ -1,0 +1,20 @@
+# Käivita värske õppeserver ja saada päringud järjest.
+@base = http://localhost:3007/api/v1
+
+### 201 Created, Location /api/v1/orders/1
+POST {{base}}/orders
+Content-Type: application/json
+
+{"event":1,"qty":2,"buyer":"Mari","email":"mari@example.test"}
+
+### 422 Unprocessable Content, neli välja
+POST {{base}}/orders
+Content-Type: application/json
+
+{"event":-1,"qty":0,"buyer":"M","email":"x"}
+
+### 409 Conflict, jäänud on üks koht
+POST {{base}}/orders
+Content-Type: application/json
+
+{"event":1,"qty":2,"buyer":"Mari","email":"mari@example.test"}
