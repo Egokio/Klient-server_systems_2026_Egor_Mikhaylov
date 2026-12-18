@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function tugev() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    match /events/{id} {
+      allow read: if true;
+      allow create: if tugev() && request.auth.token.role == 'organizer'
+        && request.resource.data.organizerId == request.auth.uid;
+      allow update: if tugev() && request.auth.token.role == 'organizer'
+        && resource.data.organizerId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title']);
+      match /seats/{seat} {
+        allow get, list: if tugev();
+        allow create: if tugev() && request.auth.token.role == 'organizer'
+          && get(/databases/$(database)/documents/events/$(id)).data.organizerId == request.auth.uid
+          && request.resource.data.keys().hasOnly(['free']) && request.resource.data.free == true;
+      }
+    }
+    match /profiles/{uid} {
+      allow get: if tugev() && request.auth.uid == uid;
+    }
+    match /orders/{id} {
+      allow read: if tugev() && resource.data.userId == request.auth.uid;
+    }
+  }
+}
