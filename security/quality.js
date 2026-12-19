@@ -19,4 +19,16 @@ function expired(kind,start,now=Date.now()){
   else end.setUTCFullYear(end.getUTCFullYear()+rule.years)
   return now>=end.getTime()
 }
-module.exports={LAYERS,COVERAGE_TRAP,CASES,casesFor,proof,TOOLS,isNeeded,DEADLINES,expired}
+/**
+ * Compare the same ordinary test against the original and a changed function.
+ * @param {{original: (input:number)=>number, changed: (input:number)=>number, check:(run:(input:number)=>number)=>boolean}} input
+ */
+function injectAndCheck({original,changed,check}){
+  /** @param {(input:number)=>number} run */
+  function passes(run){
+    try { return check(run)===true } catch { return false }
+  }
+  if(!passes(original)) return proof(false,false)
+  return proof(true,passes(changed))
+}
+module.exports={LAYERS,COVERAGE_TRAP,CASES,casesFor,proof,injectAndCheck,TOOLS,isNeeded,DEADLINES,expired}
