@@ -24,3 +24,16 @@ exports.uploadEventImage = (storage, id, name, bytes) => {
 }
 exports.HOSTING = 'cloud/site, SPA suunamine index.html lehele'
 exports.DEPLOY = 'Pärast eelvaadet avalda ainult Hosting. Vajadusel taasta eelmine versioon.'
+
+exports.SPA_REWRITE = { source: '**', destination: '/index.html' }
+exports.cacheHeader = fileName => {
+  const parts = fileName.toLowerCase().split('.')
+  const extension = parts.pop()
+  const version = parts.pop()
+  if (extension === 'html') return 'no-cache'
+  const asset = ['js', 'css', 'png', 'jpg', 'webp', 'woff2'].includes(extension)
+  if (asset && /^[0-9a-f]{8,}$/.test(version ?? '')) {
+    return 'public, max-age=31536000, immutable'
+  }
+  return 'public, max-age=3600'
+}
