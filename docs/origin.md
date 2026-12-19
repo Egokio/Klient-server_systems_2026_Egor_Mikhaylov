@@ -21,4 +21,4 @@ Kehtiv HTTPS-i sertifikaat seob domeeninime avaliku võtmega. See ei tõenda mü
 
 ## Korduskatse Teamsi serveriga
 
-`GET /api/cookie?set` andis HTTP 200 ja viis Set-Cookie kirjet: simple, httponly, short, same_site ja cross_site. Ülal toodud brauserikatse oli tehtud esimese kohaliku versiooniga.
+`GET /api/cookie?set` andis HTTP 200 ja viis Set-Cookie kirjet: simple, httponly, short, same_site ja cross_site. Kordasin ka katset brauseris: document.cookie nägi nelja küpsist, 3004 server kõiki viit, 3005 server ilma credentials valikuta mitte ühtegi ja include valikuga kõiki viit. Lubatud PUT sai 200, keelatud CORS-i vastust ei saanud lehe kood lugeda.
