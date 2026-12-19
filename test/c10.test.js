@@ -130,13 +130,12 @@ local('5. Üks koht ja kaks kirjutust',async t=>{
 })
 local('6. Sama liides',async()=>{
   const repo=choice.mongoBackend(db)
-  assert.ok(choice.backendFits(repo))
-  await db.collection('venues').insertOne({id:1,name:'Saal'})
-  const data={name:'Kontsert',startsAt:'2027-01-01',price:12,seatCount:10,venueId:1,organizerId:1}
-  assert.deepEqual(await repo.add(data),{...data,id:1,venue:'Saal'})
-  assert.equal(await repo.readTotal({q:'kont'}),1)
-  assert.equal((await repo.update(1,{price:15})).price,15)
-  assert.deepEqual(await repo.findAll(),[await repo.findById(1)])
-  assert.ok(await repo.remove(1))
-  assert.equal(await repo.findById(1),null)
+  assert.ok(choice.backendFits(repo).fits)
+  const data={id:'review-choice',name:'Kontsert',starts_at:'2027-01-01T00:00:00.000Z',price:12,seat_count:10,venue:{name:'Saal',city:'Tartu'}}
+  assert.deepEqual(await repo.add(data),data)
+  assert.equal(await repo.readTotal({search:'kont'}),1)
+  assert.equal((await repo.update(data.id,{price:15})).price,15)
+  assert.deepEqual(await repo.findAll({search:'kont'}),[await repo.findById(data.id)])
+  assert.ok(await repo.remove(data.id))
+  assert.equal(await repo.findById(data.id),null)
 })

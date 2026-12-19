@@ -1,0 +1,36 @@
+const { test } = require('node:test')
+const assert = require('node:assert/strict')
+const { MongoClient } = require('mongodb')
+const v = require('../nosql/choice')
+
+test('Kuueosaline leping ja andmebaasi valiku põhjendus', () => {
+  assert.deepEqual(v.backendFits(null), { fits: false, missing: v.INTERFACE })
+  assert.equal(v.backendFits({ findAll() {}, findById() {} }).missing.length, 4)
+  assert.equal(v.CRITERIA.length, 5)
+  assert.ok(v.CRITERIA.every(c => c.question.endsWith('?') && c.sql && c.mongo && c.firestore))
+  assert.equal(v.advise({ strictConsistency: true, reports: true }), 'SQL')
+  assert.equal(v.advise({ realtime: true }), 'Firestore')
+  assert.equal(v.advise({ reports: true, shapeStable: false }), 'MongoDB')
+  assert.equal(v.hybridOk({ sources: 1, syncOneWay: true }).ok, true)
+  assert.equal(v.hybridOk({ sources: 2, syncOneWay: true }).ok, false)
+})
+
+test('MongoDB tagastab kontrolllepingus nõutud väljad', { skip: !process.env.C10_CHOICE_TEST_URL }, async t => {
+  const url = new URL(process.env.C10_CHOICE_TEST_URL)
+  assert.equal(url.hostname, '127.0.0.1')
+  const client = await MongoClient.connect(url.toString())
+  const db = client.db('piletikassa_choice_' + crypto.randomUUID().replaceAll('-', ''))
+  t.after(async () => { await db.dropDatabase(); await client.close() })
+  const repo = v.mongoBackend(db)
+  assert.equal(v.backendFits(repo).fits, true)
+  const expected = { id: 's1', name: 'Proov', price: 23, starts_at: '2026-03-01T00:00:00.000Z', seat_count: 12,
+    venue: { name: 'Saal', city: 'Tartu' } }
+  assert.deepEqual(await repo.add(expected), expected)
+  assert.equal((await db.collection('events').findOne({ _id: 's1' })).seatCount, 12)
+  assert.equal(await repo.readTotal({ search: 'Proov' }), 1)
+  assert.deepEqual(await repo.findAll({ per: 3 }), [expected])
+  assert.equal((await repo.update('s1', { price: 25 })).price, 25)
+  assert.equal(await repo.update('s2', { price: 25 }), null)
+  assert.equal(await repo.remove('s1'), true)
+  assert.equal(await repo.remove('s1'), false)
+})
