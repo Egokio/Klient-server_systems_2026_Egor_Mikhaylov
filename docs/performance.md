@@ -24,3 +24,7 @@ Kõik näited olid aastast 2026. Märtsi jaoks kasutasin starts_at >= ? AND star
 Kõigi ridade lugemine ja mälus lõikamine võttis 13,74 ms. Baasis valimine võttis 0,87 ms. Tulemus oli sama. Kursoris on aeg ja id, seega ka sama ajaga sündmused on kindlas järjekorras. Kahel lehel oli 20 erinevat id-d.
 
 Kolm hinnagruppi andsid sama tulemuse. SUM ja CASE koos võtsid 1,37 ms, kolm eraldi päringut 2,08 ms. Koondpäring loeb tabeli ühe korraga ja vajab ainult üht edasi-tagasi sõitu.
+
+## Algmaterjaliga korduskontroll
+
+Tavalise lehekülje tulemus sisaldab ridu ja filtreeritud koguarvu. Kursor koosneb algusajast ja id-st; ORDER BY kasutab mõlemat. EXPLAIN-i tõlgendus eristab otsingut, kogu indeksi läbimist, sortimist ja vahetabelit. Koond annab ühe päringuga viis välja: sündmused kokku, tulevased ja toimunud sündmused, kohtade arv ja võimalik piletitulu. Kontrollisin lepingut kahe uue kohaliku funktsionaalse testiga. Varasemad ajamõõtmised ei käi uue viieväljalise koondi kohta.

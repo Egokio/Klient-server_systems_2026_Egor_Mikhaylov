@@ -140,18 +140,19 @@ async function performanceTest(db){
   for(const [name,args] of Object.entries({text:['%kontsert%'],range:['2026-12-01'],price:[],year:[2026],month:[3],march:[start,'2026-04-01'],exact:[start],day:[start]})){
     console.log(name,JSON.stringify(await p.indexUsed(db,name,args)))
   }
-  const all=await timed('mälus',()=>p.listWRONG(db,start))
-  const page=await timed('baasis',()=>p.list(db,start))
+  const all=await timed('mälus',()=>p.listWRONG(db,{search:'Etendus'}))
+  const page=await timed('baasis',()=>p.list(db,{search:'Etendus'}))
   assert.deepEqual(all,page)
-  const next=await p.list(db,start,10,page.at(-1))
-  assert.equal(new Set([...page,...next].map(e=>e.id)).size,20)
+  const last=page.rows.at(-1)
+  const nextQuery=p.cursorQuery({afterStart:last.starts_at,afterId:last.id,per:10})
+  const [next]=await db.execute(nextQuery.sql,nextQuery.param)
+  assert.equal(new Set([...page.rows,...next].map(e=>e.id)).size,20)
   const [rows]=await timed('koos',()=>db.query(p.COMBINED_QUERY))
-  const counts=await timed('eraldi',async()=>{
-    const values=[]
-    for(const where of ['price<20','price>=20 AND price<40','price>=40']){
-      values.push((await db.query('SELECT COUNT(*) n FROM event WHERE '+where))[0][0].n)
-    }
-    return values
-  })
-  assert.deepEqual(Object.values(rows[0]).map(Number),counts)
+  const [[total]]=await db.query('SELECT COUNT(*) AS n FROM event')
+  const [[upcoming]]=await db.query('SELECT COUNT(*) AS n FROM event WHERE starts_at > NOW()')
+  const [[seats]]=await db.query('SELECT COALESCE(SUM(seat_count), 0) AS n FROM event')
+  assert.equal(Number(rows[0].events),Number(total.n))
+  assert.equal(Number(rows[0].upcoming),Number(upcoming.n))
+  assert.equal(Number(rows[0].past)+Number(rows[0].upcoming),Number(total.n))
+  assert.equal(Number(rows[0].seats),Number(seats.n))
 }
