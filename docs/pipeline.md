@@ -13,3 +13,7 @@ MongoDB 8.0.40 andis mõlema järjestusega sama Tartu koondi (500 sündmust). Ni
 | Sündmuse vaatamised | Loendur, üks kindel arv |
 
 Üks tulemusdokument võib olla kuni 16 MiB. Mõnel etapil on 100 MiB mälupiir ja võimalus kasutada ketast. Kursoriga loen ükshaaval. toArray hoiab kõiki tulemusi korraga rakenduse mälus.
+
+## Algmaterjaliga korduskontroll
+
+Kursuse algmaterjalis on linna kokkuvõtte väljadel city, eventCount ja avgPrice. Piletite loendur tuleb sündmuse päringusse seosest ja piletite massiiv ei jää vastusesse. Kontrollisin neid välju, varajase ning hilise filtri sama tulemust ja kursori loendust eraldi ajutises kohalikus MongoDB-s. Varasemad mõõtmised kasutasid esialgset õppenäidet.

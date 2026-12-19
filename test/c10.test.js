@@ -15,7 +15,7 @@ test('1. Dokumendi suurus',()=>{
   const e = {id:1,name:'Proov'}
   const seats = [{id:'A01',free:true}]
   assert.equal(d.normalized(e,seats).seats[0].eventId,1)
-  const doc = d.denormalized(e,seats)
+  const doc = d.denormalized(e,seats).events[0]
   doc.comments=[]
   const comment={text:'a'.repeat(98)}
   const size=d.checkSize(comment).bytes
@@ -24,11 +24,11 @@ test('1. Dokumendi suurus',()=>{
     bytes+=size+2+String(doc.comments.length).length
     doc.comments.push(comment)
   }
-  assert.equal(d.checkSize(doc).ok,false)
+  assert.equal(d.checkSize(doc).fits,false)
   doc.comments.pop()
-  assert.ok(d.checkSize(doc).ok)
+  assert.ok(d.checkSize(doc).fits)
   console.log(size,doc.comments.length,d.checkSize(doc).bytes)
-  assert.equal(d.duplicationCost({copies:2000,changes:1,reads:50000}).writes,2000)
+  assert.equal(d.duplicationCost({copies:2000,changesPerDay:1,readsPerDay:50000}).writes,2000)
 })
 local('2. Skeem ja indeks',async()=>{
   const events=await m.makeCollectionWithSchema(db)
@@ -51,21 +51,26 @@ local('2. Skeem ja indeks',async()=>{
 })
 local('3. Koond ja liitmine',async()=>{
   const events=db.collection('events')
+  await events.createIndex({'venue.city':1})
   const results=[]
   for(const pipeline of [p.BAD_ORDER,p.GOOD_ORDER]) {
     const plan=await events.aggregate(pipeline).explain('executionStats')
-    console.log('dokumendid, võtmed',m.findField(plan,'totalDocsExamined'),m.findField(plan,'totalKeysExamined'))
-    await p.aggregateAsStream(events,pipeline,row=>results.push(row))
+    console.log('dokumendid, votmed',m.findField(plan,'totalDocsExamined'),m.findField(plan,'totalKeysExamined'))
+    const rows=[]
+    assert.equal(await p.aggregateAsStream(db,pipeline,row=>rows.push(row)),1)
+    results.push(rows[0])
   }
-  assert.equal(results[0].count,500)
+  assert.equal(results[0].eventCount,2000)
   assert.deepEqual(results[0],results[1])
-  const orders=db.collection('tickets')
-  await orders.insertMany(Array.from({length:200},(_,eventId)=>({eventId})))
+  const tickets=db.collection('tickets')
+  const rows=await events.find({}).project({_id:1}).limit(200).toArray()
+  await tickets.insertMany(rows.map(e=>({eventId:e._id})))
   for(const indexed of [false,true]) {
-    if(indexed) await events.createIndex({id:1})
-    const plan=await orders.aggregate([p.orderSummary()[0]]).explain('executionStats')
+    if(indexed) await tickets.createIndex({eventId:1})
+    const plan=await events.aggregate([p.orderSummary()[0]]).explain('executionStats')
     console.log(m.findField(plan,'strategy'),m.findField(plan,'executionTimeMillis'),m.findField(plan,'totalDocsExamined'))
-    assert.equal((await orders.aggregate(p.orderSummary()).next()).income,2000)
+    const summary=await events.aggregate(p.orderSummary()).toArray()
+    assert.equal(summary.reduce((total,row)=>total+row.sold,0),200)
   }
 })
 local('4. Kohad ja kuulaja',async t=>{

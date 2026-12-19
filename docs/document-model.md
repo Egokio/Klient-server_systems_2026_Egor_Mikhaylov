@@ -17,3 +17,7 @@ Rakendus eeldab kindlaid välju ka siis, kui baas skeemi ei kontrolli. Ühes dok
 - Vabade kohtade arv muutub 5000 korda. 1 × 5000 = 5000 kirjutust säästab 3000 lugemist. Kasutan viidet.
 
 Testis oli kommentaar 98 tähega ja BSON-is 114 baiti. Koos sündmuse, koha ning massiivi indeksitega mahtus 138 428 kommentaari (16 777 189 baiti). Järgmine ületas [16 MiB piiri](https://www.mongodb.com/docs/manual/reference/limits/).
+
+## Algmaterjaliga korduskontroll
+
+Normaliseeritud kuju tagastab sündmuste ja kohtade kogumid; saal jääb viiteks. Denormaliseeritud kuju tagastab ühe sündmuste kogumi, milles saal on nime ja linnaga objekt ning kohad on samas dokumendis. Dubleerimisotsuses võrdlesin päevaste lugemiste ja kirjutamiste arvu. Proov kontrollis ka BSON-i kodeeritud suurust ja 16 MiB piiri.
