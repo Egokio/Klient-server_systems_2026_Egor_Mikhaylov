@@ -13,7 +13,7 @@ test('Ex1 ja Ex6 – omaniku kontroll ja kulu', async () => {
   assert.equal(await check({ uid: 'b' }, '1', { note: 'tere' }), 404)
   assert.equal(await check({ uid: 'b', role: 'admin' }, '1', { note: 'tere' }), 200)
   for (const key of ['price', 'state']) assert.equal(await check({ uid: 'a' }, '1', { [key]: 1 }), 400)
-  assert.equal(model.readsPerDay(0, 1000), 1000)
+  assert.equal(model.suitableSdk({ where: 'browser' }), 'client'); assert.deepEqual(model.readsPerDay({ listenerCount: 1, docCount: 100, changesPerHourPerDoc: 60 }), { first: 100, changes: 144000, total: 144100 })
   assert.equal(model.fitsSpark(50000), true)
   assert.equal(model.fitsSpark(100000), false)
   assert.equal(choice.readCost({ docCount: 100, timesPerDay: 1000, pricePerMillion: 0.6 }).eurPerMonth.toFixed(2), '1.80')
