@@ -7,7 +7,7 @@
 <main>
   <h1>DOM-i katse</h1>
   <pre id="log"></pre>
-  <p id="status"></p><ul id="events"></ul>
+  <p id="count"></p><ul id="events"></ul>
   <ul id="test"></ul>
 </main>
 <script type="module">
@@ -34,14 +34,18 @@
   }
   for (const live of [true, false]) {
     test.replaceChildren();
-    for (let i = 0; i < 10; i++) test.append(document.createElement('li'));
-    const items = live ? test.children : test.querySelectorAll('li');
+    for (let i = 0; i < 10; i++) {
+      const item = document.createElement('li');
+      item.className = 'test-row';
+      test.append(item);
+    }
+    const items = live ? test.getElementsByClassName('test-row') : test.querySelectorAll('.test-row');
     for (let i = 0; i < items.length; i++) items[i].remove();
     log((live ? 'Elav ' : 'Staatiline ') + test.childElementCount);
   }
   function check(changes) {
     setState(changes);
-    log(document.querySelector('#status').textContent);
+    log(document.querySelector('#count').textContent);
   }
   check({events});
   check({loading: false, search: 'xyz'});

@@ -1,12 +1,20 @@
-export function showSeats(container) {
+export const ROWS = 12;
+export const SEATS_PER_ROW = 18;
+
+export function drawSeatmap(host, eventId, sold = new Set()) {
   const table = document.createElement('table');
-  table.createCaption().textContent = 'Näidissaal · O tähendab vaba ja X võetud kohta';
-  for (const name of ['A', 'B', 'C']) {
-    const row = table.insertRow();
-    for (let i = 1; i <= 4; i++) {
-      const cell = row.insertCell();
-      cell.textContent = name + i + (i === 3 ? ' X' : ' O');
+  table.createCaption().textContent = 'Saaliplaan';
+  for (let row = 1; row <= ROWS; row++) {
+    const tr = table.insertRow();
+    for (let column = 1; column <= SEATS_PER_ROW; column++) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.seat = row + '-' + column;
+      button.textContent = String(column);
+      button.disabled = sold.has(button.dataset.seat);
+      tr.insertCell().append(button);
     }
   }
-  container.replaceChildren(table);
+  host.replaceChildren(table);
+  return { eventId, seats: ROWS * SEATS_PER_ROW };
 }

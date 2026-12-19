@@ -1,26 +1,26 @@
 # Veebikomponent ja moodulid
 
-Avasin Chrome'is kohaliku serveri kaudu lehe kaart.html. Tegin failid card-template.js ja seatmap.js ise, sest arhiivis puudus kaust materials.
+Avasin Chrome'is kohaliku serveri kaudu `kaart.html`. Korduskatses laadis leht Teamsi originaalmalli `card-template.js` ja hiljem originaalmooduli `seatmap.js`. Originaale hoidlasse ei kopeeritud. Komponent toetab malli nimega pesasid `name` ja `time`, vabade kohtade arvu ja väljamüüdud olekut.
 
 ## Käivitumise järjekord
 
-Minu katses oli järjekord async → defer → module. async käivitub kohe, kui fail on laaditud, seega võib tema koht muutuda. defer ootab HTML-i lugemise lõpuni. Mitu defer-skripti käivituvad lehel antud järjekorras.
+Katses oli järjekord async → defer → module. Async käivitub, kui fail on valmis, seega võib tema koht muutuda. Defer ootab HTML-i lugemise lõpuni ja järgib teiste defer-skriptide suhtes lehe järjekorda. Tavaline moodul ootab HTML-i lugemise lõpuni.
 
-Tavaline moodul ootab samuti HTML-i lugemise lõpuni. Import map seob lühikesed nimed failidega. Sama moodul käivitub ühe lehe laadimisel ainult üks kord. Moodulis kehtib range režiim. Deklareerimata muutujale väärtuse andmine tekitas vea ReferenceError.
+Import map seob paljad nimed failidega. Sama moodul käivitub ühe lehe laadimisel ainult üks kord. Deklareerimata muutujale väärtuse andmine moodulis tekitas ReferenceErrori, sest moodulis kehtib range režiim.
 
 ## Pealkirjade värvid
 
 | Pealkiri | getComputedStyle abil saadud värv |
-| --- | --- |
+|---|---|
 | Lehe h3 | rgb(255, 0, 0) |
 | Kaardi h3 | rgb(0, 0, 0) |
 
-Lehe h3 reegel ei ulatu Shadow DOM-i. Kaart saab siiski pärida näiteks kirjatüübi. :host tähistab komponenti ennast. Leht saab muuta nupu välimust valijaga ::part(button).
+Lehe punase h3 reegel ei ulatu varjus-DOM-i. Kaart saab siiski pärida musta värvi ja kirjatüübi. `:host` tähistab komponenti ennast. Leht saab muuta nupu välimust valijaga `::part(button)`.
 
-## Kaardi katse
+## Kaardi ja mooduli katse
 
-Konstruktor kopeerib malli Shadow DOM-i. Kui muutsin vabade kohtade arvu üheksalt nullile, muutus nupp passiivseks ja näitas teksti „Välja müüdud“. Üheksa koha taastamisel sai nuppu jälle vajutada.
+Konstruktor kloonib malli varjus-DOM-i. Kui muutsin vabade kohtade arvu üheksalt nullile, ilmus kaardile atribuut `sold-out` ja nupp muutus passiivseks. Üheksa koha taastamisel sai nuppu jälle vajutada.
 
-Eemaldasin kaardi ja lisasin selle uuesti. Eemaldamisel võetakse kuulaja maha ja lisamisel pannakse tagasi. Ühe klõpsu järel nägin „Kontsert · sündmusi 1“. Sündmus vali-pilet jõuab läbi Shadow DOM-i piiri (composed) ja liigub üles dokumendini (bubbles).
+Eemaldasin kaardi ja lisasin selle uuesti. Klõpsu järel tuli dokumendis täpselt üks `vali-pilet` sündmus. `composed` laseb sündmuse varjus-DOM-i piirist läbi, `bubbles` viib ta vanemate kaudu dokumendini.
 
-Enne klõpsu polnud Networki loendis faili seatmap.js. Nupule „Vaata saali“ vajutades laadis import() selle faili (200 OK) ja lehele ilmus saaliplaan.
+Enne klõpsu polnud `seatmap.js` laaditud. Nupu „Vali kohad” vajutamisel laadis `await import(...)` mooduli üks kord ja lehele tekkis 12 × 18 ehk 216 näidiskohta. `drawSeatmap` sai kaasa sündmuse ID.

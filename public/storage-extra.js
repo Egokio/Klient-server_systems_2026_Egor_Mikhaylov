@@ -1,27 +1,26 @@
-import { read, save, remove } from './draft.js';
+import { save } from './draft.js';
 
-const form = document.querySelector('#purchase');
-const eventField = form.querySelector('#event');
-const count = form.querySelector('#count');
-const status = document.querySelector('#draft-status');
-const draft = read();
-if (draft) {
-  eventField.value = draft.event ?? '';
-  count.value = draft.count ?? '';
-  status.textContent = 'Valik taastatud.';
-}
-
+const key = 'piletikassa:selection';
 let timer;
-function saveLater() {
+
+export function saveLater(data, delay = 400) {
   clearTimeout(timer);
-  timer = setTimeout(() => {
-    const ok = save({ event: eventField.value, count: count.value });
-    status.textContent = ok ? 'Valik salvestatud.' : 'Valikut ei saanud salvestada.';
-  }, 250);
+  timer = setTimeout(() => save(data), delay);
 }
-eventField.addEventListener('input', saveLater);
-count.addEventListener('input', saveLater);
-document.querySelector('#forget').onclick = () => {
-  clearTimeout(timer);
-  status.textContent = remove() ? 'Mustand kustutatud.' : 'Kustutamine ei õnnestunud.';
-};
+
+export function setSelection(seats) {
+  try {
+    sessionStorage.setItem(key, JSON.stringify(seats));
+  } catch {
+    // The rest of the exercise still works without browser storage.
+  }
+}
+
+export function readSelection() {
+  try {
+    const value = JSON.parse(sessionStorage.getItem(key));
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+}

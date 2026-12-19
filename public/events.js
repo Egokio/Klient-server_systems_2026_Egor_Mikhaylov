@@ -1,10 +1,15 @@
 import { events, findById, summary } from './stats.js';
 import { setState, readState } from './view.js';
-import { traceClick } from './capture-tool.js';
+import * as capture from './capture-tool.js';
 
 const form = document.querySelector('#search');
 const list = document.querySelector('#events');
-const info = document.querySelector('#info');
+const info = document.querySelector('#info') ?? document.createElement('p');
+if (!info.isConnected) {
+  info.id = 'info';
+  info.setAttribute('role', 'status');
+  list.after(info);
+}
 let timer;
 
 function showPrice(id) {
@@ -16,7 +21,7 @@ list.addEventListener('click', e => {
   const button = e.target.closest('button[data-action]');
   if (!button || !list.contains(button)) return;
   const id = Number(button.closest('li').dataset.id);
-  if (button.dataset.action === 'info') showPrice(id);
+  if (button.dataset.action === 'select') showPrice(id);
 });
 
 function search() {
@@ -26,8 +31,10 @@ function search() {
     return;
   }
   const data = Object.fromEntries(new FormData(form));
-  const rows = events.filter(s => s.start >= data.from &&
-    s.seats - s.sold >= Number(data.available) && (!data.availableOnly || s.seats > s.sold));
+  const from = data.from ?? '';
+  const minimum = Number(data.available ?? 0);
+  const rows = events.filter(s => s.start >= from &&
+    s.seats - s.sold >= minimum && (!data.availableOnly || s.seats > s.sold));
   info.textContent = '';
   setState({ events: rows, search: data.search, sort: data.sort, dir: data.dir, loading: false });
 }
@@ -45,4 +52,4 @@ document.querySelector('#clear').addEventListener('click', () => {
   search();
 });
 search();
-traceClick(list);
+if (capture.traceClick && document.querySelector('#phases')) capture.traceClick(list);

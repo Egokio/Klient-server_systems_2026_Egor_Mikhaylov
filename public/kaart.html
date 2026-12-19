@@ -6,6 +6,7 @@
 <title>Piletikaart</title>
 <style>
   h3 { color: red; }
+  ticket-card { color: black; }
   ticket-card::part(button) { border-radius: .5rem; }
 </style>
 <main>
@@ -13,7 +14,9 @@
   <h1>Piletikaart</h1>
   <h2>Kohad</h2>
   <h3>Lehe pealkiri</h3>
-  <ticket-card name="Kontsert" free="9"></ticket-card>
+  <ticket-card data-id="1" name="Kontsert" free="9">
+    <span slot="time">12. jaanuar kell 19.00</span>
+  </ticket-card>
   <p><button id="change">Muuda vabade kohtade arvu</button>
     <button id="connect">Eemalda ja lisa kaart uuesti</button></p>
   <p id="result" role="status"></p>
@@ -50,10 +53,10 @@
   document.addEventListener('vali-pilet', async e => {
     const result = document.querySelector('#result');
     clicks++;
-    result.textContent = e.detail + ' · sündmusi ' + clicks;
+    result.textContent = e.detail.name + ' · sündmusi ' + clicks;
     try {
-      const { showSeats } = await import('./seatmap.js');
-      showSeats(document.querySelector('#seats'));
+      const { drawSeatmap } = await import('./seatmap.js');
+      drawSeatmap(document.querySelector('#seats'), e.detail.id);
     } catch { result.textContent = 'Saaliplaani ei saanud laadida.'; }
   });
 </script>

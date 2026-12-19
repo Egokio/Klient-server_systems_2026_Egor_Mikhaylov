@@ -1,4 +1,4 @@
-import { list, sortBy } from './stats.js';
+import { events, list, sortBy } from './stats.js';
 import { draw } from './draw.js';
 
 let state = { events: [], sort: 'start', dir: 'asc', search: '', loading: true };
@@ -21,4 +21,9 @@ export function setState(changes) {
   state = { ...state, ...structuredClone(changes) };
   const view = forView(state);
   draw(view.rows, view.state);
+}
+
+// The Ex3 starter loads this module directly. Ex4 initializes through events.js.
+if (globalThis.document?.querySelector('script[type="module"][src$="view.js"]')) {
+  setState({ events, loading: false });
 }

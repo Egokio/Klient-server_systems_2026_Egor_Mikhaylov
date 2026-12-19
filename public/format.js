@@ -7,9 +7,6 @@ export const freeText = free => {
 export const price = (tier, qty = 1, ...extras) => {
   const prices = { tava: 18, soodus: 12, vip: 30 };
   if (!Object.hasOwn(prices, tier)) throw new RangeError('Tundmatu hinnaklass');
-  if (tier === 'vip' && location.hash === '#silumine') {
-    debugger;
-  }
   return prices[tier] * qty + extras.reduce((sum, fee) => sum + fee, 0);
 };
 

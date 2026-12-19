@@ -1,30 +1,33 @@
 # Keel ja silumine
 
-Arhiivis olid C03 ja L03 PDF-id. Kausta materials polnud. Tegin language-tool.js ja teiste harjutuste abifailid näidete järgi ise.
+Avasin Chrome'is `keel.html` ja jooksutasin korduskontrollis Teamsi L03 originaalmõõteriista `language-tool.js`. Hoidla iseseisva käivituse jaoks jätsin eraldi õppeversiooni; originaalfaili hoidlasse ei kopeerinud.
 
-Chrome'is andis scopeDemo(3) var_ jaoks [3, 3, 3] ja let_ jaoks [0, 1, 2]. Esimeses massiivis loevad kõik funktsioonid sama i väärtust pärast tsüklit. Teises on igal ringil oma j. Enne var deklaratsiooni sain tüübi undefined. Enne let deklaratsiooni sain ReferenceError.
+## Ulatus
 
-| Avaldis | Tulemus |
+`scopeDemo(3)` andis `var_: [3, 3, 3]` ja `let_: [0, 1, 2]`. Esimeses massiivis loevad kõik funktsioonid sama muutujat. Teises on igal ringil oma muutuja. Originaali `hoisting()` andis `var_before: "undefined"`, `var_after: 18`, `let_before: "ReferenceError"` ja `let_after: 120`.
+
+## Võrdlemine ja prototüübiahel
+
+| Avaldis originaalmõõteriistas | Tulemus |
 |---|---|
-| 0 == "" | true |
-| 0 === "" | false |
-| "6" == 6 | true |
-| "6" === 6 | false |
-| null == undefined | true |
-| null === undefined | false |
-| NaN === NaN | false |
+| `0 == ""` | true |
+| `0 === ""` | false |
+| `"6" == 6` | true |
+| `null == undefined` | true |
+| `null === undefined` | false |
+| `NaN === NaN` | false |
 
-Kahekordne võrdusmärk lubab tüüpi muuta. NaN jaoks kasutan Number.isNaN. Väärad väärtused on false, 0, -0, 0n, "", null, undefined ja NaN.
+Kahekordne võrdusmärk lubab tüübi teisendamist. NaN kontrolliks kasutan `Number.isNaN`. Väärad väärtused on false, 0, -0, 0n, "", null, undefined ja NaN.
 
-| Prototüübi katse | Tulemus |
+| Originaalmõõteriista prototüübi katse | Tulemus |
 |---|---|
-| p prototüüp on Pilet.prototype | true |
-| sealt edasi on Object.prototype | true |
-| ahela lõpp | null |
-| typeof Pilet | function |
-| p.omanik() tagastab p | true |
-| eraldi kutsutud f() tulemuse tüüp | undefined |
+| `Object.getPrototypeOf(Child.prototype) === Base.prototype` | true |
+| `typeof Child` | function |
+| Meetodi kutse koos objektiga | VIP |
+| Sama meetod ilma objektita | TypeError |
 
-Meetodi this tuleb kutsumise kohast. Ostukorvi add ja total näevad sulundi kaudu massiivi rows. Kaks tavapiletit andsid kokku 36, aga typeof cart.rows oli undefined. Tundmatu hind andis RangeError.
+`this` sõltub kutsumise kohast. Ostukorvi `add` ja `total` näevad sulundis massiivi `rows`. Kaks tavapiletit annavad kokku 36, aga `typeof cart.rows` on undefined. Tundmatu hinnaklass annab RangeErrori.
 
-Avasin keel.html#silumine ja DevToolsi. Nupp arvutas kõigepealt tavahinna. Tingimuslik debugger peatas koodi failis format.js real 11, kui tier oli vip. F8 jätkas arvutust. Hinnad ja 24% on näidisandmed.
+## Tingimuslik katkestuspunkt
+
+Avan DevToolsi Sources-vaates `format.js` ja panen `price` tagastusreale tingimuse `tier === "vip"`. Vajutan lehel katsenuppu, mis kutsub järjest tava- ja VIP-pileti arvutust. Chrome'i silur peatus üks kord, ainult VIP-harus. F8 jätkab tööd. Rakenduse lähtekoodis ei ole enam `debugger`-lauset.
