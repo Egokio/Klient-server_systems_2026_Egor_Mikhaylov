@@ -1,6 +1,6 @@
 # Ex6. Hind ja valik
 
-Tegin slaidide põhjal oma õppenäite. Stardifaile ega õpetaja teste arhiivis ei olnud.
+Parandasin arvutusliidese Teamsi ülesande järgi. Õppejõu check-choice.js: 38/38 kontrolli läbisid. Arvud on õppeandmed, mitte praegune hinnapakkumine.
 
 | Teema | Firebase | Supabase |
 |---|---|---|
@@ -15,6 +15,8 @@ Arvutus 30 päeva kohta. 100 dokumenti × 1000 vaatamist × 30 = 3 000 000 lugem
 
 Oletan, et muu koormus puudub ja tasuta kvoot on 50 000 lugemist päevas. Esimene variant ületab Spark-plaani päevapiiri. Blaze’i näites oleks tasulisi lugemisi 50 000 × 30 = 1 500 000. Oletuslikul hinnal 0,06 eurot 100 000 lugemise eest on kulu 0,90 eurot. Loenduri lugemine jääb tasuta piiri sisse. Hind on õppenäide. Kirjutamisi, indekseid, mahtu ja liiklust siin ei arvutanud. Eelarvehoiatus saadab teate ega peata teenust.
 
-Valiksin väikese reaalajakuva jaoks Firebase’i ja seotud ostuaruannete jaoks Supabase’i. Hoian SDK eraldi andmekihis. Reeglid, kuulajad ja funktsioonid annavad minu skaalal sõltuvuse 3/3. Kolides ekspordin andmed, kontrollin koguseid, kirjutan õigused ja kuulajad uuesti ning testin neid. Paroole avatekstina ei vii üle. Kõige mahukam osa on koodi muutmine.
+Valiksin väikese reaalajakuva jaoks Firebase’i ja seotud ostuaruannete jaoks Supabase’i. Hoian SDK eraldi andmekihis. Reeglid, kuulajad ja autentimine annavad minu skaalal sõltuvuse 3/3. Kolides ekspordin andmed, kontrollin koguseid, kirjutan õigused ja kuulajad uuesti ning testin neid. Paroole avatekstina ei vii üle. Kõige mahukam osa on koodi muutmine.
 
 [Firestore’i hinnastus](https://firebase.google.com/docs/firestore/pricing)
+
+Koodis arvutan enne tasuta kvooti tehtavad lugemised ja nende tingliku koguhinna eraldi. Näiteks 50 dokumenti × 1000 päringut × 30 päeva on 1 500 000 lugemist. Kui arvutuslik hind on 0,36 € miljoni lugemise eest, on koguhind enne kvooti 0,54 €. Ülal olev Blaze’i näide arvestab eraldi ainult päevakvooti ületanud lugemisi.
