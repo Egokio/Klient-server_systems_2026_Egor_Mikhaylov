@@ -1,10 +1,10 @@
 import {fileURLToPath} from 'node:url';
 import express from 'express';
-import {createEventService,createEventsController,serviceErrorHandler,errorShape,ServiceError} from './layers.js';
+import {createEventService,createEventsController,errorShape,ServiceError} from './layers.js';
 import {createCountingStore,sample} from './memory-store.js';
 import {apply} from './query.js';
-import {ROUTES,ALLOWED,wrongMethod,versioned} from './rest.js';
-import {OrderSchema,EventPut,EventChange,ListQuery,validate,ERROR_CODES} from './validate.js';
+import {ROUTE_PATHS as ROUTES,ALLOWED,wrongMethod,versioned} from './rest.js';
+import {OrderSchema,EventPut,EventChange,ListQuery,validate,ERROR_CODES,serviceErrorHandler} from './validate.js';
 import {baseUrl,corsOptions,isAllowed} from './connection.js';
 
 export function createApp(env=process.env) {
@@ -25,7 +25,6 @@ export function createApp(env=process.env) {
       res.set('Access-Control-Expose-Headers',options.exposedHeaders.join(', '));
       if (req.method==='OPTIONS') res.set('Access-Control-Max-Age',String(options.maxAge));
     }
-    if (req.method==='OPTIONS') return res.status(204).end();
     next();
   });
   app.get('/settings',(req,res)=>res.json({base:baseUrl(env)}));
@@ -44,6 +43,7 @@ export function createApp(env=process.env) {
   api.get(ROUTES.order,c.order);
   api.post(ROUTES.cancellation,c.cancel);
   for (const [name,path] of Object.entries(ROUTES)) {
+    api.options(path,(req,res)=>res.set('Allow',ALLOWED[name].join(', ')).status(204).end());
     api.all(path,(req,res)=>{
       const result = wrongMethod(ALLOWED[name]);
       res.set(result.headers).status(result.status).json(errorShape('Meetod ei sobi','method'));
@@ -51,7 +51,7 @@ export function createApp(env=process.env) {
   }
   app.use(versioned(''),api);
   app.use((req,res,next)=>next(new ServiceError('not_found','Tundmatu tee')));
-  app.use(serviceErrorHandler);
+  app.use(serviceErrorHandler());
   app.use((error,req,res,next)=>{
     if (res.headersSent) return next(error);
     if (error.type==='entity.parse.failed') return res.status(ERROR_CODES.bad_json).json(errorShape('Vigane JSON','bad_json'));

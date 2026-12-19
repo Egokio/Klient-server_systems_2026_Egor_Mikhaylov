@@ -30,7 +30,7 @@ test('Asendamine ja muutmine',()=>{
   assert.equal(first.note,undefined);
   assert.deepEqual(applyPut(first,data),first);
   assert.equal(applyPatch(old,{price:20}).note,'vana');
-  assert.equal(wrongMethod(ALLOWED.seatmap).headers.Allow,'GET, HEAD');
+  assert.equal(wrongMethod(ALLOWED.seatmap).headers.Allow,'GET, HEAD, OPTIONS');
 });
 test('Plaan ja leheküljed',()=>{
   const plan = createPlan({page:'abc',per:'0'});
@@ -66,20 +66,26 @@ test('Skeem, kõik vead ja asendamine',()=>{
   assert.equal(ListQuery.safeParse({sort:'abc'}).success,false);
 });
 test('Leping ja neli muudatust',()=>{
-  const mock = createMock(CONTRACT);
-  assert.deepEqual(checkResponse(CONTRACT,mock),[]);
-  assert.equal(checkResponse(CONTRACT,{...mock,headers:{}}).length,1);
-  const schema = {price:{type:'number'}};
-  assert.equal(checkSchema(schema,{}).length,1);
-  assert.equal(checkSchema(schema,{price:null}).length,1);
-  assert.deepEqual(checkSchema(schema,{price:2,passwordHash:'näide'}),['lepingus puuduv väli: passwordHash']);
-  assert.equal(checkSchema({qty:{type:'integer'}},{qty:1.2}).length,1);
-  const next = structuredClone(CONTRACT);
-  delete next.request.email;
-  next.request.note = {type:'string',required:false};
-  next.response.qty.type = 'string';
-  next.response.label = {type:'string'};
-  assert.deepEqual(compareContracts(CONTRACT,next).map(x=>x.kind),['murdev','ohutu','murdev','ohutu']);
+  const order={id:1,event:1,qty:2,createdAt:'2030-10-04T11:00:00Z'};
+  const mock=createMock(CONTRACT,{Order:order})('POST','/orders');
+  assert.deepEqual(checkResponse(CONTRACT,'/orders','POST',mock.code,mock.body,mock.headers),[]);
+  assert.equal(checkResponse(CONTRACT,'/orders','POST',mock.code,mock.body).length,1);
+  assert.equal(checkSchema(CONTRACT,'Order',{}).length,4);
+  assert.equal(checkSchema(CONTRACT,'Order',{...order,qty:null}).length,1);
+  assert.deepEqual(checkSchema(CONTRACT,'Order',{...order,extra:'näide'}),
+    ['lepingus puuduv väli: extra']);
+  assert.equal(checkSchema(CONTRACT,'Order',{...order,qty:1.2}).length,1);
+  const next=structuredClone(CONTRACT);
+  delete next.schemas.NewOrder.fields.email;
+  next.schemas.NewOrder.fields.discount='number';
+  next.schemas.Order.fields.qty='string';
+  next.schemas.Order.fields.label='string';
+  const changes=compareContracts(CONTRACT,next);
+  const kind=(schema,field)=>changes.find(c=>c.schema===schema && c.field===field).kind;
+  assert.equal(kind('NewOrder','email'),'BREAKING');
+  assert.equal(kind('NewOrder','discount'),'safe');
+  assert.equal(kind('Order','qty'),'BREAKING');
+  assert.equal(kind('Order','label'),'safe');
 });
 test('Ühendus ja stiil',()=>{
   const settings = corsOptions({CORS_ORIGINS:'http://localhost:3007'});

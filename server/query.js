@@ -35,12 +35,14 @@ export function createPlan(query={}) {
 }
 export function apply(events,plan) {
   const {sort,filters:f,page,per,offset,search} = plan;
-  const rows = events.map(e=>({...e,free:e.seats-e.sold})).filter(e=>
+  const free = e=>e.seats-e.sold;
+  const rows = events.filter(e=>
     (e.name.toLowerCase().includes(search) || e.venue.toLowerCase().includes(search)) &&
     (!f.venue || e.venue===f.venue) &&
-    e.price >= (f.min_price ?? 0) && e.price <= (f.max_price ?? Infinity) && e.free >= (f.free_at_least ?? 0));
+    e.price >= (f.min_price ?? 0) && e.price <= (f.max_price ?? Infinity) && free(e) >= (f.free_at_least ?? 0));
   rows.sort((a,b)=>{
-    const x = a[sort.field], y = b[sort.field];
+    const key=e=>sort.field==='free' ? free(e) : e[sort.field];
+    const x = key(a), y = key(b);
     return (x===y ? 0 : (x>y ? 1 : -1)*sort.dir) || a.id-b.id;
   });
   const total = rows.length;

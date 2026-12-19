@@ -1,59 +1,90 @@
-// Lihtsustatud leping ühe ostu jaoks. Väljad on vaikimisi nõutud.
+// Lihtsustatud API leping: iga tee määrab vastuse skeemi ja päised.
+function schema(fields,required=Object.keys(fields)) { return {fields,required}; }
 export const CONTRACT = {
-  method:'POST', path:'/orders', status:201, headers:{Location:'/api/v1/orders/1'},
-  request:{event:{type:'integer'},qty:{type:'integer'},buyer:{type:'string'},email:{type:'string'}},
-  response:{id:{type:'integer',example:1},event:{type:'integer',example:1},
-    qty:{type:'integer',example:2},cancelled:{type:'boolean',example:false}}
+  paths:{
+    '/events':{get:{responses:{200:{schema:'List'}}}},
+    '/events/{id}':{get:{responses:{200:{schema:'Event'},404:{schema:'Error'}}}},
+    '/orders':{post:{requestBody:{schema:'NewOrder'},responses:{
+      201:{schema:'Order',headers:['Location']},409:{schema:'Error'},422:{schema:'Error'}
+    }}}
+  },
+  schemas:{
+    Event:schema({id:'integer',name:'string',venue:'string',start:'string',seats:'integer',sold:'integer',price:'number'}),
+    List:schema({total:'integer',page:'integer',per:'integer',pages:'integer',rows:'array'}),
+    NewOrder:schema({event:'integer',qty:'integer',buyer:'string',email:'string',note:'string'},['event','qty','buyer','email']),
+    Order:schema({id:'integer',event:'integer',qty:'integer',createdAt:'string'}),
+    Error:schema({err:'string',code:'string',fields:'object',detail:'object'},['err','code'])
+  }
 };
-export function checkSchema(schema,data) {
-  if (!data || typeof data !== 'object' || Array.isArray(data)) return ['Ootan objekti'];
-  const errors = [];
-  for (const [key,rule] of Object.entries(schema)) {
-    if (!Object.hasOwn(data,key) || data[key] == null) {
-      if (rule.required !== false) errors.push('puudub nõutud väli: '+key);
+function typeOf(value) {
+  if (value===null) return 'null';
+  if (Array.isArray(value)) return 'array';
+  return Number.isInteger(value) ? 'integer' : typeof value;
+}
+export function checkSchema(contract,name,data) {
+  const shape=contract.schemas[name];
+  if (!shape) return ['tundmatu skeem: '+name];
+  if (typeOf(data)!=='object') return ['Ootan objekti'];
+  const errors=[];
+  for (const [field,expected] of Object.entries(shape.fields)) {
+    const required=shape.required.includes(field);
+    if (!Object.hasOwn(data,field)) {
+      if (required) errors.push('puudub nõutud väli: '+field);
       continue;
     }
-    const value = data[key];
-    const valid = rule.type==='integer' ? Number.isInteger(value) : typeof value===rule.type;
-    if (!valid) errors.push('vale tüüp: '+key);
+    const actual=typeOf(data[field]);
+    if ((!required && actual==='null') || actual===expected || (expected==='number' && actual==='integer')) continue;
+    errors.push(field+': ootasin '+expected+', sain '+actual);
   }
-  for (const key of Object.keys(data)) {
-    if (!Object.hasOwn(schema,key)) errors.push('lepingus puuduv väli: '+key);
-  }
-  return errors;
-}
-export function checkResponse(contract,{status,headers={},body}) {
-  const errors = checkSchema(contract.response,body);
-  if (status!==contract.status) errors.push('vale olekukood');
-  for (const name of Object.keys(contract.headers)) {
-    const key = Object.keys(headers).find(k=>k.toLowerCase()===name.toLowerCase());
-    if (!(headers.get?.(name) || headers[key])) errors.push('puudub päis: '+name);
+  for (const field of Object.keys(data)) {
+    if (!Object.hasOwn(shape.fields,field)) errors.push('lepingus puuduv väli: '+field);
   }
   return errors;
 }
-export function createMock(contract) {
-  const body = {};
-  for (const [name,rule] of Object.entries(contract.response)) body[name]=rule.example;
-  return {status:contract.status,headers:{...contract.headers},body};
+export function checkResponse(contract,path,method,status,body,headers={}) {
+  const endpoint=contract.paths[path]?.[method.toLowerCase()];
+  if (!endpoint) return ['lepingus ei ole: '+method+' '+path];
+  const response=endpoint.responses[status];
+  if (!response) return ['lepingus ei ole vastust '+status+' teele '+method+' '+path];
+  const errors=checkSchema(contract,response.schema,body);
+  for (const name of response.headers || []) {
+    const key=Object.keys(headers).find(k=>k.toLowerCase()===name.toLowerCase());
+    if (!(headers.get?.(name) || headers[key])) errors.push('puudub nõutud päis: '+name);
+  }
+  return errors;
+}
+export function createMock(contract,samples={}) {
+  return (method,path)=>{
+    const responses=contract.paths[path]?.[method.toLowerCase()]?.responses;
+    if (!responses) return {code:404,headers:{},body:{err:'Ei leitud',code:'NOT_FOUND'}};
+    const code=Number(Object.keys(responses)[0]);
+    const response=responses[code];
+    const body=structuredClone(samples[response.schema] ?? {});
+    const headers={};
+    if (response.headers?.includes('Location') && body.id!==undefined) headers.Location=path+'/'+body.id;
+    return {code,headers,body};
+  };
 }
 export function changeKind(side,action,required=true) {
-  if (action==='add' && (side==='response' || !required)) return 'ohutu';
-  return 'murdev';
+  return action==='add' && (side==='response' || (side==='request' && !required)) ? 'safe' : 'BREAKING';
 }
 export function compareContracts(a,b) {
-  const changes = [];
-  for (const side of ['request','response']) {
-    const keys = new Set([...Object.keys(a[side]),...Object.keys(b[side])]);
-    for (const key of keys) {
-      const old = a[side][key], next = b[side][key];
+  const requests=new Set(Object.values(a.paths).flatMap(path=>
+    Object.values(path).map(endpoint=>endpoint.requestBody?.schema).filter(Boolean)));
+  const changes=[];
+  for (const name of new Set([...Object.keys(a.schemas),...Object.keys(b.schemas)])) {
+    const empty={fields:{},required:[]};
+    const old=a.schemas[name] ?? empty, next=b.schemas[name] ?? empty;
+    const side=requests.has(name) ? 'request' : 'response';
+    for (const field of new Set([...Object.keys(old.fields),...Object.keys(next.fields)])) {
       let action;
-      if (!old) action='add';
-      else if (!next) action='remove';
-      else if (old.type !== next.type) action='type';
-      else if ((old.required!==false)!==(next.required!==false)) action='required';
+      if (!old.fields[field]) action='add';
+      else if (!next.fields[field]) action='remove';
+      else if (old.fields[field]!==next.fields[field]) action='type';
+      else if (old.required.includes(field)!==next.required.includes(field)) action='required';
       else continue;
-      const kind = changeKind(side,action,next?.required);
-      changes.push({side,key,action,kind});
+      const kind=changeKind(side,action,next.required.includes(field));
+      changes.push({schema:name,field,action,kind});
     }
   }
   return changes;

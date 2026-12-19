@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {apply,createPlan,readPage,readSort} from '../server/query.js';
+import {CONTRACT,checkSchema,checkResponse} from '../server/contract.js';
 import {createApp} from '../server/c07.js';
 
 const sample = [
@@ -27,4 +28,21 @@ test('Lubatud brauser saab Location päise ja eelkontrolli aja',async t=>{
   assert.equal(result.headers.get('access-control-allow-origin'),origin);
   assert.equal(result.headers.get('access-control-expose-headers'),'Location');
   assert.equal(result.headers.get('access-control-max-age'),'600');
+});
+
+test('Käiva API nimekiri ja ost vastavad lepingule',async t=>{
+  const server=createApp({}).listen(0,'127.0.0.1');
+  t.after(()=>server.close());
+  await new Promise(resolve=>server.once('listening',resolve));
+  const base='http://127.0.0.1:'+server.address().port+'/api/v1';
+  const list=await fetch(base+'/events');
+  const body=await list.json();
+  assert.deepEqual(checkResponse(CONTRACT,'/events','GET',list.status,body,list.headers),[]);
+  assert.deepEqual(checkSchema(CONTRACT,'Event',body.rows[0]),[]);
+  const order=await fetch(base+'/orders',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({event:1,qty:1,buyer:'Mari',email:'mari@example.test'})
+  });
+  assert.equal(order.status,201);
+  assert.deepEqual(checkResponse(CONTRACT,'/orders','POST',order.status,await order.json(),order.headers),[]);
 });
