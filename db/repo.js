@@ -9,7 +9,7 @@ function createEventRepo(pool){
     return rows.length?rowToEvent(rows[0]):null
   }
   async function findAll({q='',sort,direction,page=1,per=10}={}){
-    const sql=select+'WHERE e.name LIKE ?'+buildOrderBy(sort,direction)+' LIMIT ? OFFSET ?'
+    const sql=select+'WHERE e.name LIKE ? '+buildOrderBy(sort,direction,true)+' LIMIT ? OFFSET ?'
     const [rows]=await pool.execute(sql,['%'+q+'%',String(per),String((page-1)*per)])
     return rows.map(rowToEvent)
   }

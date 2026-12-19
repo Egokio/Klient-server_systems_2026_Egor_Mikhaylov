@@ -16,3 +16,9 @@ execute tagastas kaks elementi. SELECT annab read ja veergude kirjelduse. UPDATE
 | suund | ei | DESC või vaikimisi ASC |
 
 Tundmatu väli võib anda vale järjestuse, seega annan vea. Tundmatul suunal on kindel vaikeväärtus. Süstimiskatset ei teinud. Kontrollisin parameetrit tavalise ülakomaga nimega O'Neil. Leidsin ühe sündmuse.
+
+## Algmaterjaliga korduskontroll
+
+Ühendus nõuab käivitamisel DB_HOST, DB_USER, DB_PASSWORD ja DB_NAME. Liidese järgi on vaikeport 3306; siin kursuse kohaliku seadistuse näites määran pordi 3309. Valikuline kogumi suurus läheb connectionLimit väärtuseks. ORDER BY lisab stabiilse teisese võtme ja IN annab parameetrid väljal param. Muutmise tulemus eristab leitud ja muudetud ridade arvu.
+
+Kontrollisin uut lepingut kahe isoleeritud Node'i funktsionaalse testiga: node --test test/c09-conn.test.js. Uusi MySQL jõudlusmõõtmisi ei teinud.

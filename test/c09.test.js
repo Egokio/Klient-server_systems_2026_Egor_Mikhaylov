@@ -57,7 +57,7 @@ test('C09 eraldi tühi õppebaas',{skip:process.env.C09_TEST!=='yes'},async t=>{
   await timed('kogum',()=>Promise.all(Array.from({length:8},()=>pool.execute('SELECT SLEEP(0.15)'))))
   const result=await pool.execute('UPDATE event SET price=24 WHERE id=1')
   console.log('execute',result.length,result[0].affectedRows,result[0].changedRows)
-  assert.equal(updateResult(result[0]).status,200)
+  assert.equal(updateResult(result[0]).existing,true)
   assert.throws(()=>buildOrderBy('puudub'))
   assert.equal(inClause('id',[]).sql,'1 = 0')
   const repo=createEventRepo(pool)

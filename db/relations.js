@@ -26,7 +26,7 @@ async function eventsJoin(db,c,inner=false){
 async function eventsTwoQueries(db,c){
   const [rows]=await db.execute('SELECT id,name FROM event ORDER BY id')
   const filter=inClause('event_id',rows.map(r=>r.id))
-  const [counts]=await db.execute('SELECT event_id,COUNT(*) AS n FROM seat WHERE '+filter.sql+' GROUP BY event_id',filter.params)
+  const [counts]=await db.execute('SELECT event_id,COUNT(*) AS n FROM seat WHERE '+filter.sql+' GROUP BY event_id',filter.param)
   c.count+=2
   const map=new Map(counts.map(r=>[r.event_id,r.n]))
   return rows.map(r=>({...r,n:map.get(r.id)??0}))
