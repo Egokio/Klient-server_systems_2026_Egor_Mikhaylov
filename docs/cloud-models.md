@@ -30,3 +30,5 @@ Kaablid ja võrguseadmed lisavad aega. Näite EL-i asukohanõue jätab alles kol
 ## Järelkontroll Teamsi materjalidega
 
 Pärast Teamsi materjalide saamist kasutasin piirkondade päris lähteandmeid ja kaheksat vastutuskihti. Algne check-models.js andis 28/29: ühe piirkonna rikke kirjelduse sõnastuskontroll jäi punaseks. Kohalik edasi-tagasi käik oli 1,32 ms.
+
+Täpsustus loengust: sama piirkonna kättesaadavustsoonid vähendavad ühe hoone rikke mõju. Kui terve piirkond kaob, peab varukoopia paiknema teises piirkonnas ja taastamisplaan peab olema läbi proovitud. Õppejõu sõnastuskontroll jäi ka pärast seda täpsustust tulemusele 28/29.

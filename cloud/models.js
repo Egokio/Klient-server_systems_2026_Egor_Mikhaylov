@@ -33,7 +33,7 @@ exports.regionRtt = () => Object.entries(exports.REGIONS).map(([code, details]) 
 })).sort((a, b) => a.km - b.km)
 exports.TIERS = {
   zone: { protects: 'Kaitseb ühe hoone kao eest elektri või jahutuse rikke ajal.' },
-  region: { protects: 'Teine piirkond aitab kui kogu piirkond kaob, näiteks ulatusliku katastroofi ajal.' }
+  region: { protects: 'Katastroofitaluvus kogu piirkonna rikke korral: kui piirkond kaob kaheks tunniks, saab teises piirkonnas hoitud varukoopiast teenuse taastada.' }
 }
 exports.ZONE_LIMIT = 'Mitu tsooni kaitseb tsooni, mitte piirkonna eest.'
 exports.isInEurope = code => {
