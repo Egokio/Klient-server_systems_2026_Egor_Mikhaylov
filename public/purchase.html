@@ -32,14 +32,15 @@
           <small class="error" id="mail-error" aria-live="polite"></small>
         </div>
         <div class="field">
-          <label for="repeat">Korda e-posti</label>
-          <input id="repeat" name="repeat" type="email" required aria-describedby="repeat-error">
-          <small class="error" id="repeat-error" aria-live="polite"></small>
+          <label for="email2">Korda e-posti</label>
+          <input id="email2" name="email2" type="email" required aria-describedby="email2-error">
+          <small class="error" id="email2-error" aria-live="polite"></small>
         </div>
         <div class="field">
           <label for="phone">Telefon (7–12 numbrit)</label>
-          <input id="phone" name="phone" type="tel" required pattern="[0-9]{7,12}" aria-describedby="phone-error">
-          <small class="error" id="phone-error" aria-live="polite"></small>
+          <input id="phone" name="phone" type="tel" pattern="\+?[0-9 ]{7,15}" autocomplete="tel" aria-describedby="phone-help phone-error">
+          <small id="phone-help">Näiteks +372 5123 4567.</small>
+          <small class="error" id="phone-error" role="alert"></small>
         </div>
       </fieldset>
       <fieldset>
@@ -59,9 +60,9 @@
           <small class="error" id="count-error" aria-live="polite"></small>
         </div>
         <div class="field">
-          <input id="agree" name="agree" type="checkbox" required aria-describedby="agree-error">
-          <label for="agree">Kontrollisin andmeid</label>
-          <small class="error" id="agree-error" aria-live="polite"></small>
+          <label for="note">Märkus korraldajale (valikuline)</label>
+          <textarea id="note" name="note" rows="3" maxlength="300" aria-describedby="note-error"></textarea>
+          <small class="error" id="note-error" aria-live="polite"></small>
         </div>
       </fieldset>
       <button class="btn btn-primary" type="submit">Kontrolli ostu</button>

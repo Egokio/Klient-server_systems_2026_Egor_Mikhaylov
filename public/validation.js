@@ -1,8 +1,8 @@
 // Õppeversioon. Algseid faile ei olnud arhiivis.
 const form = document.querySelector('#purchase');
-const fields = form.querySelectorAll('input, select');
+const fields = form.querySelectorAll('input, select, textarea');
 const mail = document.querySelector('#mail');
-const repeat = document.querySelector('#repeat');
+const repeat = document.querySelector('#email2');
 const result = document.querySelector('#result');
 
 function checkMatch() {
@@ -34,7 +34,7 @@ form.addEventListener('submit', function (event) {
   event.preventDefault();
   checkMatch();
   fields.forEach(show);
-  const firstError = form.querySelector(':is(input, select):invalid');
+  const firstError = form.querySelector(':is(input, select, textarea):invalid');
   if (firstError) {
     firstError.focus();
   } else {
