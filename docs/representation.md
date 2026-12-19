@@ -1,6 +1,6 @@
 # 6. Sisu läbirääkimine ja osaline sisu
 
-Kasutasin slaidide põhjal tehtud kohalikku õppeserverit ja oma kontrolle. Õppejõu serverit ja teste arhiivis ei olnud.
+Esimene mõõtmine tehti slaidide põhjal loodud kohalikul serveril. Teamsi originaalil tehtud korduskatse on toodud lõpuks.
 
 Kirjutasin ka mime-match.js ja range.js õppevariandid. Õppejõu 25 kontrolli ei olnud saadaval.
 
@@ -27,3 +27,7 @@ Kõigil kolmel vastusel oli Vary: Accept. Muidu võiks vahemälu saata esimese k
 | bytes=1390-2000 | 206 | bytes 1390-1399/1400 | 10 |
 
 Liiga suur lõpp kärbiti. Failist kaugem algus andis 416. GET vahemikuga 0–13 tagastas rea „Pilet — ost“ koos reavahetusega. Mõttekriips on UTF-8-s kolm baiti. Seetõttu lõikan Bufferist, mitte sõnest.
+
+## Korduskatse Teamsi serveri ja kontrollskriptiga
+
+Õppejõu `check-representation.js`: **25/25** kontrolli läbisid. Õppejõu serveri `/api/report` tagastas CSV (129 B) või JSON-i (413 B). `/api/log` tervik oli 15 499 B; `bytes=0-49` tagastas 206 ja 50 B (`bytes 0-49/15499`), `bytes=-60` 206 ja 60 B (`bytes 15439-15498/15499`), `bytes=99999-` 416 (`bytes */15499`).

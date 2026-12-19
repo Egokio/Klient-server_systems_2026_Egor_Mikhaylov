@@ -1,6 +1,6 @@
 # 5. Vahemälu ja tingimuslikud päringud
 
-Kasutasin slaidide põhjal tehtud kohalikku õppeserverit ja oma kontrolle. Õppejõu serverit ja teste arhiivis ei olnud.
+Esimene mõõtmine tehti slaidide põhjal loodud kohalikul serveril. Teamsi originaalil tehtud korduskatse on toodud lõpuks.
 
 Õppejõu 30 kontrolli ei olnud saadaval. Kontrollisin moodulit Node.js-i ja curliga.
 
@@ -21,3 +21,7 @@ Kasutasin curliga size_header ja size_download väärtusi. If-None-Match sääst
 4. Ilma If-Matchita sain 428. Nii ei kirjuta B varasemat muudatust kogemata üle.
 
 Sama objekti võtmete järjekorra vahetamine andis sama sildi. Nõrga sildiga lugemine andis 304. Kirjutamisel peab silt olema tugev. Nimekirja Last-Modified väärtusega If-Modified-Since andis samuti 304. Kui mõlemad tingimused on olemas, kontrollin kõigepealt silti.
+
+## Korduskatse Teamsi serveri ja kontrollskriptiga
+
+Õppejõu `check-cache.js`: **30/30** kontrolli läbisid. Mooduli tulemus kasutab välja `code`, 304 keha on `null` ja ETag on jutumärkides 16 kuueteistkümnendmärki. Teamsi serveri sündmuste esmane vastus oli 200 (634 B keha); sama ETagiga kordusvastus oli 304 (0 B keha).

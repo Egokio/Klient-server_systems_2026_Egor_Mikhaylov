@@ -1,6 +1,6 @@
 # 2. Meetodid ja olekukoodid
 
-Kasutasin slaidide põhjal tehtud kohalikku õppeserverit ja oma kontrolle. Õppejõu serverit ja teste arhiivis ei olnud.
+Esimene mõõtmine tehti slaidide põhjal loodud kohalikul serveril. Teamsi originaalil tehtud korduskatse on toodud lõpuks.
 
 | Meetod | Ohutu | Idempotentne | Näide ja põhjus |
 | --- | --- | --- | --- |
@@ -24,3 +24,7 @@ Kaks sama POST-i teele /api/orders andsid kokku algul ühe ja siis kaks ostu. S�
 Sisselogitud kasutajale, kes pole korraldaja või muudab teise korraldaja sündmust, sobib 403. Viimase koha müügi järel tekib konflikt 409. Kui andmebaas ajutiselt ei vasta, sobib 503.
 
 503 järel võib GET-i hiljem korrata. POST-i puhul kontrollin enne, kas ost juba tekkis. 429 järel kordan PUT-i pärast ooteaega. 400 järel parandan esmalt GET-päringu.
+
+## Korduskatse Teamsi serveriga
+
+Koodid 301, 401, 405 ja 429 andsid vastavalt `Location: /api/events`, `WWW-Authenticate: Bearer realm="piletikassa"`, `Allow: GET, HEAD, OPTIONS` ja `Retry-After: 5`.

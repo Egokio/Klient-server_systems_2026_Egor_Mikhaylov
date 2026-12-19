@@ -1,6 +1,6 @@
 # 1. Päringu ja vastuse anatoomia
 
-Kasutasin slaidide põhjal tehtud kohalikku õppeserverit ja oma kontrolle. Õppejõu serverit ja teste arhiivis ei olnud.
+Esimene mõõtmine tehti slaidide põhjal loodud kohalikul serveril. Teamsi originaalil tehtud korduskatse on toodud lõpuks.
 
 Käivitasin Node.js 26 käsuga `node server/server.js` ja avasin Chrome'is http://localhost:3004/. Andmed on mälus. Uue katse jaoks saab serveri taaskäivitada.
 
@@ -27,3 +27,7 @@ Chrome'i Networkis on Waiting aeg saatmisest vastuse esimese baidini. Content Do
 Kopeerisin GET-i käsuga Copy as cURL. Jätsin alles ainult URL-i ning päised Accept ja Referer. Käsureal sain samuti 200 ja samad kolm sündmust (60 baiti).
 
     curl.exe --url 'http://localhost:3004/api/events' -H 'Accept: */*' -H 'Referer: http://localhost:3004/' -si
+
+## Korduskatse Teamsi serveriga
+
+`POST /api/mirror?confirm=1` sai kaks korda HTTP 200 ja sama peegeldatud sisu. Ise määrasin `Content-Type` ja `Content-Length` (34 B); Node’i klient lisas `Host` ja `Connection`. Algusreal oli HTTP/1.1. `GET /api/events` saatis 634 B; `HEAD` ei saatnud keha ja jättis `Content-Length: 634` alles.

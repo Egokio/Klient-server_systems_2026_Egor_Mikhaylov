@@ -1,6 +1,6 @@
 # 3. Andmete edastamise viisid
 
-Kasutasin slaidide põhjal tehtud kohalikku õppeserverit ja oma kontrolle. Õppejõu serverit ja teste arhiivis ei olnud.
+Esimene mõõtmine tehti slaidide põhjal loodud kohalikul serveril. Teamsi originaalil tehtud korduskatse on toodud lõpuks.
 
 Saatsin curliga POST-päringud. Mõõtsin /api/mirror vastuse välja body_bytes ja proovisin sama sisu teel /api/orders. Näidisost oli event=3, qty=2, buyer=Mari.
 
@@ -19,3 +19,14 @@ Vormis oli qty sõne "2", JSON-is arv 2. Mitmeosalise vormi toores kehas nägin 
 JSON-i vastuses nägin Location: /api/orders/4. Kood 201 näitab loomist ja Location ütleb, kust just seda ostu leida.
 
 Teksti kodeering peab olema teada. Näiteks õ on UTF-8-s kaks baiti. Vale kodeeringuga võib selle asemel ilmuda Ãµ. JSON-i jaoks kasutasin UTF-8.
+
+## Korduskatse Teamsi serveriga
+
+| Viis | Keha suurus | `/api/orders` |
+| --- | ---: | --- |
+| Ainult päringustring | 0 B | 415 |
+| Vorm | 24 B | 201 |
+| JSON | 34 B | 201 |
+| Mitmeosaline vorm (piiritleja `demo`) | 188 B | 201 |
+
+JSON-vastuses oli `Location: /api/orders/1002`. Mitmeosalise keha suurus sõltub piiritlejast ja välja päistest.

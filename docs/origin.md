@@ -1,6 +1,6 @@
 # 4. Küpsised, päritolu ja CORS
 
-Kasutasin slaidide põhjal tehtud kohalikku õppeserverit ja oma kontrolle. Õppejõu serverit ja teste arhiivis ei olnud.
+Esimene mõõtmine tehti slaidide põhjal loodud kohalikul serveril. Teamsi originaalil tehtud korduskatse on toodud lõpuks.
 
 Avasin Chrome'is http://localhost:3004/. Kasutasin katseküpsiste ees tähist c04_. Application näitas kõiki viit küpsist. Allpool jätsin ühise alguse ära.
 
@@ -18,3 +18,7 @@ Port kuulub päritolu juurde. Mõlemal aadressil oli sama skeem ja host, seega s
 Network näitas teel /kinni vastust 200 OK. Leht sai „Failed to fetch“. Console näitas „No 'Access-Control-Allow-Origin' header is present on the requested resource.“ Brauser ei lubanud lehel vastust lugeda. Lubatud PUT tekitas kaks päringut, esmalt OPTIONS (preflight) ja siis PUT.
 
 Kehtiv HTTPS-i sertifikaat seob domeeninime avaliku võtmega. See ei tõenda müüja ausust. Tavalisel avalikul HTTP-lehel ei saa kasutada kaamerat, asukohateenust ega registreerida service worker'it.
+
+## Korduskatse Teamsi serveriga
+
+`GET /api/cookie?set` andis HTTP 200 ja viis Set-Cookie kirjet: simple, httponly, short, same_site ja cross_site. Ülal toodud brauserikatse oli tehtud esimese kohaliku versiooniga.

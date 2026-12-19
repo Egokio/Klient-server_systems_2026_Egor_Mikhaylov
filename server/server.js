@@ -11,7 +11,7 @@ async function handle(req, res) {
   const { headers, method } = req;
   const path = req.url.split('?')[0];
   function send(code, data, extra = {}) {
-    const body = typeof data === 'string' || Buffer.isBuffer(data) ? data : JSON.stringify(data);
+    const body = code === 304 ? undefined : typeof data === 'string' || Buffer.isBuffer(data) ? data : JSON.stringify(data);
     if (body != null) {
       res.setHeader('Content-Length', Buffer.byteLength(body));
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -70,17 +70,17 @@ async function handle(req, res) {
       const {price} = JSON.parse(raw.toString());
       if (!Number.isFinite(price) || price < 0) return send(400);
       const result = cache.answerWrite(headers, events[index], {price});
-      if (result.status === 200) {
+      if (result.code === 200) {
         events[index] = result.body;
         modified = new Date();
       }
-      return send(result.status, result.body, result.headers);
+      return send(result.code, result.body, result.headers);
     }
     if (method === 'OPTIONS') return send(204, undefined, {Allow:'GET, HEAD, OPTIONS'});
     if (method !== 'GET' && method !== 'HEAD') return send(405);
     const result = cache.answerRead(headers, index < 0 ? events : events[index], {modified});
     res.setHeader('Cache-Control', cache.cacheHeader('revalidate'));
-    return send(result.status, result.body, result.headers);
+    return send(result.code, result.body, result.headers);
   }
   if (path === '/api/report') {
     const rep = require('./representation');
@@ -95,7 +95,7 @@ async function handle(req, res) {
     const log = 'Pilet — ost\n'.repeat(100);
     const v = range(headers.range, Buffer.byteLength(log));
     const result = rep.rangeHeaders(v);
-    return send(result.status, rep.rangeBody(log,v), {...result.headers,'Content-Type':'text/plain; charset=utf-8'});
+    return send(result.code, rep.rangeBody(log,v), {...result.headers,'Content-Type':'text/plain; charset=utf-8'});
   }
   send(404);
 }

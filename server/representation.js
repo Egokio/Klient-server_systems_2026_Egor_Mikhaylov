@@ -45,21 +45,22 @@ function representationHeaders(type) {
 
 function rangeHeaders(v) {
   const headers = { 'Accept-Ranges': 'bytes' };
-  if (v.status === 416) {
+  if (v.kind === 'invalid') {
     headers['Content-Range'] = 'bytes */' + v.length;
-  } else if (v.status === 206) {
+  } else if (v.kind === 'partial') {
     headers['Content-Range'] = 'bytes ' + v.start + '-' + v.end + '/' + v.length;
-    headers['Content-Length'] = v.end - v.start + 1;
+    headers['Content-Length'] = String(v.end - v.start + 1);
   } else {
-    headers['Content-Length'] = v.length;
+    headers['Content-Length'] = String(v.length);
   }
-  return { status: v.status, headers };
+  const code = v.kind === 'invalid' ? 416 : v.kind === 'partial' ? 206 : 200;
+  return { code, headers };
 }
 
 function rangeBody(text, v) {
   const bytes = Buffer.from(text);
-  if (v.status === 416) return Buffer.alloc(0);
-  if (v.status === 206) return bytes.subarray(v.start, v.end + 1);
+  if (v.kind === 'invalid') return Buffer.alloc(0);
+  if (v.kind === 'partial') return bytes.subarray(v.start, v.end + 1);
   return bytes;
 }
 

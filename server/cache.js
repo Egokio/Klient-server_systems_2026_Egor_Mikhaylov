@@ -11,11 +11,12 @@ function sorted(value) {
 
 function stateTag(obj) {
   const text = JSON.stringify(sorted(obj));
-  return '"' + createHash('sha256').update(text).digest('hex') + '"';
+  return '"' + createHash('sha256').update(text).digest('hex').slice(0, 16) + '"';
 }
 
 function tagsEqual(a, b, { weak = false } = {}) {
   if (!a || !b) return false;
+  if (a === '*') return true;
   if (weak) return a.replace(/^W\//, '') === b.replace(/^W\//, '');
   return !a.startsWith('W/') && a === b;
 }
@@ -37,17 +38,17 @@ function answerRead(headers, resource, { modified } = {}) {
   const since = headers['if-modified-since'] ?? headers['If-Modified-Since'];
   // Silt on kuupäevast tähtsam.
   if (list != null ? hasTag(list, tag, true) : Date.parse(out['Last-Modified']) <= Date.parse(since)) {
-    return { status: 304, headers: out };
+    return { code: 304, headers: out, body: null };
   }
-  return { status: 200, headers: out, body: resource };
+  return { code: 200, headers: out, body: resource };
 }
 
 function answerWrite(headers, resource, change) {
   const list = headers['if-match'] ?? headers['If-Match'];
-  if (!list) return { status: 428 };
-  if (!hasTag(list, stateTag(resource), false)) return { status: 412 };
+  if (!list) return { code: 428 };
+  if (!hasTag(list, stateTag(resource), false)) return { code: 412 };
   const next = typeof change === 'function' ? change({ ...resource }) : { ...resource, ...change };
-  return { status: 200, headers: { ETag: stateTag(next) }, body: next };
+  return { code: 200, headers: { ETag: stateTag(next) }, body: next };
 }
 
 function cacheHeader(kind) {
