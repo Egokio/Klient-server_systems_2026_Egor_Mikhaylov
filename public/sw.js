@@ -1,58 +1,61 @@
 const version = 'piletikassa-v3';
-const shell = ['/', '/pilet.html', '/api.js', '/request.js', '/abort.js'];
+const shell = ['/', '/index.html', '/pilet.html', '/api.js', '/request.js', '/abort.js'];
 
-async function install() {
+export async function install() {
   const cache = await caches.open(version);
   await cache.addAll(shell);
   await self.skipWaiting();
 }
-async function activate() {
+export async function activate() {
   for (const name of await caches.keys()) {
     if (/^piletikassa-v[0-9]+$/.test(name) && name !== version) await caches.delete(name);
   }
   await self.clients.claim();
 }
-function pick(url) {
+export function pick(url) {
   const {pathname, search} = new URL(url, 'http://localhost:3055');
-  if (search) return 'network-only';
-  if (shell.includes(pathname)) return 'shell';
   if (pathname === '/api/events') return 'network-first';
-  if (pathname === '/api/tickets/1') return 'swr'; // ainult väljamõeldud pilet
+  if (!search && /^\/api\/tickets\/\d+$/.test(pathname)) return 'stale-while-revalidate';
+  if (!search && shell.includes(pathname)) return 'shell-first';
   return 'network-only';
 }
-async function shellFirst(request, cache) {
-  return await cache.match(request) || fetch(request);
+export async function shellFirst(request, {cache, fetchFn=fetch}) {
+  const old = await cache.match(request);
+  return old || update(request, cache, fetchFn);
 }
-async function update(request, cache, signal) {
-  const response = await fetch(request, {signal});
-  if (response.ok && !response.headers.get('Cache-Control')?.includes('no-store')) {
+async function update(request, cache, fetchFn, signal) {
+  const response = await fetchFn(request, {signal});
+  const control = response.headers?.get?.('Cache-Control') || '';
+  if (response.ok && !/private|no-store/i.test(control)) {
     await cache.put(request, response.clone());
   }
   return response;
 }
-async function networkFirst(request, cache, ms=1500) {
+export async function networkFirst(request, {cache, fetchFn=fetch, timeout=1500}) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), ms);
+  const timer = setTimeout(() => controller.abort(), timeout);
   try {
-    return await update(request, cache, controller.signal);
+    return await update(request, cache, fetchFn, controller.signal);
   } catch (error) {
     const old = await cache.match(request);
     if (old) return old;
     throw error;
   } finally { clearTimeout(timer); }
 }
-async function staleWhileRevalidate(request, cache, event) {
+export async function staleWhileRevalidate(request, {cache, fetchFn=fetch, event, awaitBackground=false}) {
   const old = await cache.match(request);
-  const fresh = update(request, cache);
+  const fresh = update(request, cache, fetchFn);
   if (!old) return fresh;
-  event.waitUntil(fresh.catch(() => {}));
+  const background = fresh.catch(() => {});
+  if (event) event.waitUntil(background);
+  if (awaitBackground) await background;
   return old;
 }
 async function respond(event, strategy) {
   const cache = await caches.open(version);
-  if (strategy === 'shell') return shellFirst(event.request,cache);
-  if (strategy === 'network-first') return networkFirst(event.request,cache);
-  return staleWhileRevalidate(event.request,cache,event);
+  if (strategy === 'shell-first') return shellFirst(event.request,{cache});
+  if (strategy === 'network-first') return networkFirst(event.request,{cache});
+  return staleWhileRevalidate(event.request,{cache,event});
 }
 if (typeof self !== 'undefined' && self.clients) {
   self.addEventListener('install', event => event.waitUntil(install()));
@@ -64,5 +67,3 @@ if (typeof self !== 'undefined' && self.clients) {
     if (strategy !== 'network-only') event.respondWith(respond(event,strategy));
   });
 }
-// Node.js-is saab samu funktsioone katsetada õppeandmetega.
-if (typeof module !== 'undefined') module.exports = {install, activate, pick, shellFirst, networkFirst, staleWhileRevalidate};

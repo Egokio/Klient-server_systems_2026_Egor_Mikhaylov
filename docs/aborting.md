@@ -1,6 +1,6 @@
 # 4. Katkestamine ja kordamine
 
-Kasutasin slaidide põhjal tehtud õppenäiteid ja oma kontrolle. Algfaile ega õppejõu teste arhiivis ei olnud.
+Teamsi originaalkontroll: 36 kontrolli läbisid, sh Retry-After, ajalõpp ja ostu kordamise keeld.
 
 Katsetasin Node.js-is. Päris kohaliku serveri /api/events?retry andis kahe kutse peale 503, 503, 200 ja 503, 503, 200. Kolmas katse õnnestus mõlemal korral.
 

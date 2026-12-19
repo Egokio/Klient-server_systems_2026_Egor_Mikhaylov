@@ -1,38 +1,55 @@
 export async function readResponse(response) {
   if (!response.ok) {
-    const error = new Error('HTTP ' + response.status);
+    const detail = await response.json().catch(() => null);
+    const error = new Error(detail?.err ?? 'HTTP ' + response.status);
     error.status = response.status;
-    error.kind = response.status >= 500 ? 'server' : 'client';
+    error.kind = response.status >= 500 || response.status === 429 ? 'server' : 'client';
     throw error;
   }
   try {
     return await response.json();
-  } catch (error) {
-    if (error instanceof SyntaxError) error.kind = 'format';
+  } catch {
+    const error = new Error('Vastus ei ole kehtiv JSON');
+    error.status = response.status;
+    error.kind = 'format';
     throw error;
   }
 }
 
 export function stateFromData(rows) {
-  if (!rows.length) return {state:'empty', message:'Ükski sündmus ei vasta'};
+  if (!Array.isArray(rows)) return errorToState({kind:'format'});
+  if (!rows.length) return {state:'empty', message:'Ükski sündmus ei vasta otsingule.'};
   return {state:'data', rows};
 }
 
 export function errorToState(error) {
-  const messages = {network:'Kontrolli võrguühendust', server:'Server ei vasta korralikult',
-    client:'Kontrolli päringut', format:'Vastuse vorming on vale', timeout:'Aeg sai täis', abort:null};
+  const messages = {network:'Ühendus puudub. Kontrolli võrku.', server:'Server ei vasta. Proovi hiljem uuesti.',
+    client:error.message, format:'Server saatis vigase vastuse.', timeout:'Server ei vastanud õigeaegselt.', abort:null};
   const kind = error.kind || 'network';
   return {state:'err', kind, message:messages[kind]};
 }
 
 // Liidan ainult veel pooleli olevad samad GET-id.
-export function createClient({get} = {}) {
+export function createClient({get, fetchFn=fetch} = {}) {
   const pending = new Map();
-  return function load(url) {
+  function load(url) {
     if (!pending.has(url)) {
-      const task = Promise.resolve().then(() => get(url)).finally(() => pending.delete(url));
+      const task = Promise.resolve().then(async () => {
+        if (get) return get(url);
+        try {
+          return stateFromData(await readResponse(await fetchFn(url)));
+        } catch (error) {
+          return errorToState(error);
+        }
+      }).finally(() => pending.delete(url));
       pending.set(url, task);
     }
     return pending.get(url);
+  }
+  return get ? load : {
+    events(search='') {
+      return load('/api/events' + (search ? '?search=' + encodeURIComponent(search) : ''));
+    },
+    inFlightCount: () => pending.size
   };
 }

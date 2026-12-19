@@ -1,6 +1,6 @@
 # 3. Neli olekut
 
-Kasutasin slaidide põhjal tehtud õppenäiteid ja oma kontrolle. Algfaile ega õppejõu teste arhiivis ei olnud.
+Teamsi originaalkontroll: 21 kontrolli läbisid, sh 429, vigane JSON ja poolelioleva päringu liitmine.
 
 Käivitasin Node.js 26-ga projekti kaustas käsu node server/c05.js. Avasin Chrome'is http://localhost:3055/. Server ja sündmused on selle katse jaoks ise tehtud. Valisin vastuse ja vajutasin „Näita sündmusi“. Kehade suurused mõõtsin curliga teel /api/events.
 

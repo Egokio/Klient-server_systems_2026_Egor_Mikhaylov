@@ -24,7 +24,7 @@ section{border-left:5px solid #238678;padding:1rem;background:#edf8f6;margin:1re
 <script type="module">
 import {makeApi} from './api.js';
 import {stateFromData} from './request.js';
-const api = makeApi();
+const api = makeApi({attempts:3});
 const result = document.querySelector('#result');
 const again = document.querySelector('#again');
 const buy = document.querySelector('#buy');
@@ -68,7 +68,7 @@ document.querySelector('#ticket').onclick = () => show('ticket');
 buy.onclick = () => show('buy');
 const worker = document.querySelector('#worker');
 if ('serviceWorker' in navigator) {
-  await navigator.serviceWorker.register('/sw.js');
+  await navigator.serviceWorker.register('/sw.js',{type:'module'});
   await navigator.serviceWorker.ready;
   worker.textContent = 'Vahemälu valmis';
 }

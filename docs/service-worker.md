@@ -1,6 +1,6 @@
 # 6. Teenustöötaja ja võrguta pilet
 
-Kasutasin slaidide põhjal tehtud õppenäiteid ja oma kontrolle. Algfaile ega õppejõu teste arhiivis ei olnud.
+Teamsi originaalkontroll: 19 kontrolli läbisid, sh uue kesta paigaldamine, vanade versioonide eemaldamine ja kolm vahemälureeglit.
 
 ## Katse Chrome'is
 

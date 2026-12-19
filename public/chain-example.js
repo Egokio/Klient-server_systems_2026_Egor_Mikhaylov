@@ -1,16 +1,15 @@
 import { delayedValue } from './async-helpers.js';
 
-export function chain(id, trace = []) {
-  trace.push('algus');
-  return delayedValue(id, 5).then(value => {
-    trace.push('sündmus');
-    if (value < 1) throw new Error('Puudub');
-    return value * 2;
+export function chain(id) {
+  const trace = [];
+  return delayedValue({id, name:'Sügiskontsert'}, 5).then(event => {
+    trace.push('sain sündmuse', 'lisasin hinna');
+    return {...event, price:24};
   }).catch(error => {
-    trace.push(error.message);
+    trace.push('err: ' + error.message);
     return null;
   }).finally(() => {
-    trace.push('lõpp');
+    trace.push('finally');
     return 99;
-  });
+  }).then(result => ({result, trace}));
 }

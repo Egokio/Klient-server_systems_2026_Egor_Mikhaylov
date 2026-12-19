@@ -3,17 +3,19 @@ export { wait, delayedValue, delayedError } from './async-helpers.js';
 export { chain } from './chain-example.js';
 export { sequential, parallel, settleAll, withTimeout } from './combinators.js';
 
-export async function chainWithAwait(id, trace = []) {
-  trace.push('algus');
+export async function chainWithAwait(id) {
+  const trace = [];
+  let result;
   try {
-    const value = await delayedValue(id, 5);
-    trace.push('sündmus');
-    if (value < 1) throw new Error('Puudub');
-    return value * 2;
+    const event = await delayedValue({id, name:'Sügiskontsert'}, 5);
+    trace.push('sain sündmuse');
+    result = {...event, price:24};
+    trace.push('lisasin hinna');
   } catch (error) {
-    trace.push(error.message);
-    return null;
+    trace.push('err: ' + error.message);
+    result = null;
   } finally {
-    trace.push('lõpp');
+    trace.push('finally');
   }
+  return {result, trace};
 }

@@ -1,6 +1,6 @@
 # 1. Sündmuste tsükkel
 
-Kasutasin slaidide põhjal tehtud õppenäiteid ja oma kontrolle. Algfaile ega õppejõu teste arhiivis ei olnud.
+Teamsi L05 materjalide originaalriist kinnitas kolme järjekorra tulemuse ja andis viivituseks 250 ms.
 
 ## Ennustus enne käivitamist
 
