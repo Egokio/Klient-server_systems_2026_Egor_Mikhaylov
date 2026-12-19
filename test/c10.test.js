@@ -79,9 +79,9 @@ local('4. Kohad ja kuulaja',async t=>{
   const events=store.db.collection('events')
   const run=crypto.randomUUID()
   const ref=events.doc(run)
-  for(const day of [20,10,2]) await f.makeEvent(day===20?ref:events.doc(),{run,price:day===2?5:35-day,startsAt:new Date(Date.UTC(2027,0,day))})
-  await f.makeSeats(ref,12)
-  assert.equal((await f.readEvent(ref)).seats,undefined)
+  for(const day of [20,10,2]) await f.makeEvent(store.db,day===20?ref.id:events.doc().id,{run,price:day===2?5:35-day,startsAt:new Date(Date.UTC(2027,0,day))})
+  await f.makeSeats(store.db,ref.id,3,4)
+  assert.equal((await f.readEvent(store.db,ref.id)).seats,undefined)
   const query=events.where('run','==',run).where('price','>',10)
   const start=performance.now()
   const rows=await f.readAll(query.orderBy('startsAt'))
@@ -93,12 +93,12 @@ local('4. Kohad ja kuulaja',async t=>{
     await new Promise((resolve,reject)=>{
       const timer=setTimeout(()=>reject(Error('Aeg läbi')),10000)
       timer.unref()
-      stop=f.watchFreeSeats(ref,(n,changes)=>{
+      stop=f.watchFreeSeats(store.db,ref.id,{onChange:({free:n,changes})=>{
         console.log(n,changes.length,changes[0])
-        if(n===12 && changes.length===12 && changes.every(c=>c[0]==='added')) f.markSold(ref,'A01').catch(reject)
-        else if(n===11 && changes.length===1 && changes[0][0]==='removed') {clearTimeout(timer);resolve()}
+        if(n===12 && changes.length===12 && changes.every(c=>c.kind==='added')) f.markSold(store.db,ref.id,1,1,'demo').catch(reject)
+        else if(n===11 && changes.length===1 && changes[0].kind==='removed') {clearTimeout(timer);resolve()}
         else reject(Error('Vale muudatus'))
-      },reject)
+      },err:reject})
     })
   } finally {stop()}
   const free=await f.allFreeSeats(store.db).get()

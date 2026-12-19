@@ -13,3 +13,7 @@ Hind üle 10 ja kuupäeva järgi järjestamine andis 10. ja 20. jaanuari (hinnad
 | Mis juhtub katkestusel? | Taastan ühenduse ja küsin seisu | SDK taastab kuulamise |
 | Mille eest maksan? | Server ja liiklus | Lugemised, kirjutused, maht ja liiklus |
 | Kus on piir? | Serveri ressursid | 1 MiB dokument, indeksid ja kvoodid |
+
+## Algmaterjaliga korduskontroll
+
+Koha tee tuletub reast ja numbrist: events/s1/seats/r3n4. Liitindeksis tulevad kõigepealt võrdsused, siis võrratused ja seejärel järjestus; korduvad väljad eemaldan. Kuulaja tagastab vabade kohtade arvu ja muutuste liigid. Kohalikus Firestore emulaatoris kontrollisin, et 3 × 4 koha loomisel on esimene teade 12 added, ühe koha müümisel jääb 11 ning r1n1 muutus on removed. Tootmiskeskkonda ei kasutanud.
