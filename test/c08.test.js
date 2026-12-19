@@ -41,6 +41,9 @@ test('Ühe piksli PNG ja õigused',()=>{
   assert.deepEqual([null,{id:2},{id:1}].map(u=>f.accessDecision(u,file).status),[401,403,200])
   assert.equal(f.accessDecision({id:1},file).cache,'private, no-store')
   assert.equal(f.accessDecision(null,{public:true}).status,200)
+  const organizer = f.accessDecision({file, user:{id:2, role:'organizer'}})
+  assert.equal(organizer.allow,true)
+  assert.equal(organizer.cache,'private, no-store')
 })
 
 test('Võti ja kordus',()=>{

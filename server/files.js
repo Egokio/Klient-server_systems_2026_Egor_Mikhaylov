@@ -20,11 +20,18 @@ function checkFile(name,type,buffer) {
   return {original:name, stored:safeName(ext), type}
 }
 function mayRead(user,file) {
-  return user?.id != null && user.id === file.owner
+  return user?.role === 'organizer' || (user?.id != null && user.id === file.owner)
 }
 function accessDecision(user,file) {
-  if (file.public === true) return {status:200,cache:'public, max-age=60'}
-  return {status:!user ? 401 : mayRead(user,file) ? 200 : 403,cache:'private, no-store'}
+  if (file === undefined && user?.file) {
+    file = user.file
+    user = user.user
+  }
+  if (file.public === true || file.isPublic === true) {
+    return {status:200,code:200,allow:true,cache:'public, max-age=31536000, immutable'}
+  }
+  const status = !user ? 401 : mayRead(user,file) ? 200 : 403
+  return {status, code:status, allow:status === 200, cache:'private, no-store'}
 }
 const STORES = {
   filesystem:{shared:false,backup:'eraldi koopia',download:'server'},
