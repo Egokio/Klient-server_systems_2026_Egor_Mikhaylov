@@ -20,3 +20,5 @@ Kasutasin faili style-1.css värve. Jagasin heledama värvi suhtelise heleduse p
 - Kas Tab liigub loogilises järjekorras?
 - Kas jaotised aitavad sisu leida?
 - Kas menüü nimi on arusaadav?
+
+Teamsi näidiskaardi järgi on teatriõhtu kaardil kaunistav pilt, mille alt on tühi. Sündmuse nimi ja aeg on juba tekstina olemas.

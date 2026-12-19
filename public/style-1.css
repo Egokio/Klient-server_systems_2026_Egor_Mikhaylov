@@ -8,3 +8,4 @@ footer, caption { color: #555; }
 .field:has([aria-invalid="true"]) label, .error { color: #96231c; }
 .error:not(:empty) { display: block; }
 :user-invalid { border-color: #96231c; }
+.cards img { display: block; max-width: 100%; height: auto; }

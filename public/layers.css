@@ -36,7 +36,7 @@
   :is(h2, h3) { color: var(--brand); }
 }
 @layer ours {
-  body, input, select, .skip:focus {
+  body, input, select, textarea, .skip:focus {
     background: var(--surface);
     color: var(--text);
   }
