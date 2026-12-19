@@ -43,7 +43,7 @@ Korratud päring: GET https://ut.ee/et
 Brauser: HTTP 200, 525821 baiti vastuse kehas.  
 curl: HTTP 200, 525460 baiti vastuse kehas.  
 Kas vastus kattus? ei  
-Erinevus: HTTP staatused või vastuse kehad erinesid; dünaamiline sisu ja päringu päiste erinevused võivad seda põhjustada.
+Erinevus: Mõlemad kliendid said HTTP 200, kuid brauseri vastuse keha oli 361 baiti suurem. Dünaamiline sisu või erinevad päringupäised võivad seda selgitada; põhjust ei mõõdetud eraldi.
 
 curl kordas avalikku GET-päringut koos brauseri päringust võetud Accept-, Accept-Language- ja User-Agent-päistega, kui need olid olemas. Küpsiseid ega autoriseerimisandmeid ei lisatud. Võrdluses kasutati lahtipakitud vastuse keha SHA-256 räsi ja HTTP staatust.
 
@@ -51,4 +51,4 @@ curl kordas avalikku GET-päringut koos brauseri päringust võetud Accept-, Acc
 
 1. Ühe lehe laadimiseks tegi brauser 54 HTTP(S)-päringut ja edastas 2.93 MB andmeid. See näitab, et veebileht koosneb mitmest ressursist.
 2. Kõige rohkem andmemahtu andis Image: 2.09 MB.
-3. Vahemälu lubamisel oli 6 vastust koodiga 304 ning ülekantud maht oli 105.67 kB. 304 korral ei pea server vastuse keha uuesti saatma. HTTP staatused või vastuse kehad erinesid; dünaamiline sisu ja päringu päiste erinevused võivad seda põhjustada.
+3. Vahemälu lubamisel oli 6 vastust koodiga 304 ning ülekantud maht oli 105.67 kB. 304 korral ei pea server vastuse keha uuesti saatma.
