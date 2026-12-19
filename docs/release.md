@@ -20,3 +20,7 @@ Kordamiseks vajab nginx oma conf kausta faile local.crt ja local.key ning seadis
 Näite 90 päeva kehtivuse puhul andis 60 päeva tulemuse ok, 25 päeva renew ja 0 päeva EXPIRED. Päris sertifikaadi kuupäeva kontrollin väljastaja järgi. Veebiserver vastutab TLS-i, rakendus ärireeglite ja andmebaas andmete terviklikkuse eest.
 
 Seitse kontrolli on testid, õigused, seadistus, varukoopia, migratsioonid, HTTPS ja seire. Täielik näidis läbis kontrolli. Ilma varukoopia ja seireta peatus see mõlemal põhjusel. Enne päris väljalaset peab valve eest vastutav inimene saama prooviteate ja oskama teenuse taastada. Päris väljalaset ega välist seiret ei teinud.
+
+## Järelkontroll Teamsi materjalidega
+
+Teamsi kontrolli kohalik seadistusosa läbis 7 kontrolli. Väljalaskevärav ja sertifikaadi mudel läbivad kohalikud testid. Õpetaja Dockeri-põhist nginxi kontrolli ei käivitatud; ülal on eraldi kohalik Windowsi nginxi varasem mõõtmine.

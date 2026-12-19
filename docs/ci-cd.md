@@ -22,3 +22,7 @@ Kümne protsendi lipu puhul valiti tunnustest 1 kuni 1000 kokku 109. Sama tunnus
 Dockerfile’i kontroll ei leidnud saladuse nimega ENV ega ARG ridu. See on esmane kontroll. Saladust sisaldavat kujutist ei ehitanud ega uurinud. Lekke korral tuleb vana võti kohe tühistada, luua uus, uuendada teenust ja kontrollida kasutust. Faili kustutamisest ei piisa.
 
 [GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)
+
+## Järelkontroll Teamsi materjalidega
+
+Teamsi kontrolli kohalik osa enne Dockerit läbis 13 kontrolli: punased testid peatasid järgmised kolm sammu, algne töövoo näide läbis struktuurikontrolli. Docker ega GitHub Actions ei käivitunud. Käsitsi testitud lipud ja saladuste kontroll töötasid kohalikult.

@@ -20,3 +20,7 @@ PORT ja LOG_LEVEL võivad saada vaikeväärtuse. Puuduva SESSION_SECRET korral k
 Piletikassa jaoks valiksin PaaS-i. Üheksast näitetööst jäävad mulle kood ja andmebaasi ühendus. Rakenduse õigused ja andmete kaitse jäävad alati kontrollida. Serverihalduse õppimiseks valiksin VPS-i.
 
 Kohalikuks prooviks käivita projekti juures npm ci --prefix deploy/app --ignore-scripts ja node --test test/c15.test.js.
+
+## Järelkontroll Teamsi materjalidega
+
+Teamsi algne check-environments.js läbis 23/23 kontrolli. Samal kohalikul ajutisel Expressi testil oli arendusvastus 1535 baiti ja tootmisvastus 148 baiti. Tootmisvastus ei saatnud testveeru üksikasju. PaaS haldab platvormi, aga andmete taastamise kontroll jääb endiselt rakenduse haldajale.

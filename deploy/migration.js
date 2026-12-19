@@ -1,25 +1,46 @@
-exports.makeApplier = db => {
-  db.exec('CREATE TABLE IF NOT EXISTS versions (id INTEGER PRIMARY KEY)')
-  const done = id => !!db.prepare('SELECT id FROM versions WHERE id=?').get(id)
-  function change(m, back) {
-    if (done(m.id) !== back) return false
-    if (back && !m.down) throw Error('Tagasiteed ei ole')
-    db.exec('BEGIN')
-    try {
-      db.exec(back ? m.down : m.up)
-      if (back) db.prepare('DELETE FROM versions WHERE id=?').run(m.id)
-      else db.prepare('INSERT INTO versions VALUES (?)').run(m.id)
-      db.exec('COMMIT')
+exports.makeApplier = ({ request, log = () => {} }) => {
+  const init = () => request('CREATE TABLE IF NOT EXISTS deployment_versions (version_number INTEGER PRIMARY KEY)')
+  async function done() {
+    await init()
+    return (await request('SELECT version_number FROM deployment_versions ORDER BY version_number'))
+      .map(row => Number(row.version_number))
+  }
+  return {
+    done,
+    async apply(migrations) {
+      const completed = new Set(await done())
+      const applied = []
+      let skippedOnes = 0
+      for (const migration of migrations) {
+        if (completed.has(migration.number)) { skippedOnes++; continue }
+        for (const sql of migration.up) await request(sql)
+        await request('INSERT INTO deployment_versions (version_number) VALUES (?)', [migration.number])
+        completed.add(migration.number)
+        applied.push(migration.number)
+        log('Rakendatud: ' + migration.name)
+      }
+      return { applied, skippedOnes }
+    },
+    async rollback(migration) {
+      if (!migration.down?.length) throw Error('Migratsioonil ei ole tagasiteed')
+      if (!(await done()).includes(migration.number)) return false
+      for (const sql of migration.down) await request(sql)
+      await request('DELETE FROM deployment_versions WHERE version_number = ?', [migration.number])
       return true
-    } catch (error) {
-      db.exec('ROLLBACK')
-      throw error
     }
   }
-  return { done, apply: m => change(m, false), rollback: m => change(m, true) }
 }
 exports.EXPAND_CONTRACT = ['lisa veerg', 'kirjuta mõlemasse ja kopeeri andmed', 'loe uuest', 'eemalda vana']
-exports.isSafeDuringDeploy = sql => /^ALTER TABLE \w+ ADD COLUMN \w+ (TEXT|INTEGER) NULL;?$/i.test(sql.trim())
-exports.rollbackKind = m => !m.down ? 'NONE' : m.losesData ? 'PARTIAL' : 'FULL'
-exports.CODE_ROLLBACK_LIMIT = 'Koodi vahetus ei taasta andmeid.'
-exports.deployOrder = sql => exports.isSafeDuringDeploy(sql) ? ['skeem', 'kood'] : ['kontrolli vana koodi', 'oota']
+exports.isSafeDuringDeploy = sql => {
+  const normalized = sql.trim()
+  const safe = /^ALTER TABLE \w+ ADD COLUMN \w+ [A-Z]+(?:\(\d+\))? NULL;?$/i.test(normalized)
+  const reason = /^DROP TABLE/i.test(normalized) ? 'Vana kood vajab tabelit, mida ei ole.' :
+    'Muudatus ei või vana koodi juurutuse ajal katkestada.'
+  return { safe, reasons: safe ? [] : [reason] }
+}
+exports.rollbackKind = migration => {
+  if (!migration.down?.length) return 'NONE — the only way is forward'
+  return migration.up.some(sql => /\bDROP\s+(COLUMN|TABLE)\b/i.test(sql)) ? 'PARTIAL — structure comes back, data does not' : 'FULL'
+}
+exports.CODE_ROLLBACK_LIMIT = 'Koodi rollback ei tühista migratsiooni.'
+exports.deployOrder = ({ migrationHasExpand }) => migrationHasExpand ? ['migration', 'new code'] : ['new code', 'migration']

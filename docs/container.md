@@ -25,3 +25,7 @@ Dockerit ja Podmani ei olnud. Kujutiste suurused, käivitus ja vahemälu ajavõi
     docker run --rm -p 127.0.0.1:31515:31515 pilet:local
 
 [Docker](https://docs.docker.com/build/building/multi-stage/) · [npm ci](https://docs.npmjs.com/cli/commands/npm-ci/)
+
+## Järelkontroll Teamsi materjalidega
+
+Teamsi kontrolli kohalik osa enne Dockerit läbis 16 kontrolli. Arvutusmudelis oli faili kontekst ilma välistusteta 3813 kB ja reeglitega 83 kB. Päris kujutisi ei ehitatud ja CACHED aega ei mõõdetud.

@@ -18,3 +18,7 @@ Salvestasin väljamõeldud väärtuse TEST-01. Pärast veeru eemaldamist ja uues
 Nime muutmisel name → title andis vana päring SQLite’i vea „no such column: name”. Uue nimega lugesin Test. MySQL-i veakoodi ei mõõtnud. SQLite’i tehingut ei saa samal kujul üle kanda MySQL-i skeemimuudatustele.
 
 Esimesel juurutusel lisan välja, kirjutan mõlemasse ja kopeerin vanad andmed. Teisel loen uuest väljast. Kolmandal eemaldan vana välja alles pärast vanade rakenduste sulgemist ja varukoopia kontrolli. Koodi tagasipööre ei taasta kustutatud andmeid.
+
+## Järelkontroll Teamsi materjalidega
+
+Teamsi algse makeApplier liidesega kohalik SQLite test kasutas uut andmebaasi mälus. Esimene rakendas 1 ja 2, teine jättis mõlemad vahele. Veeru taastamisel vana väärtus tagasi ei tulnud. MySQL kontroll jäi käivitamata, sest C09 konteiner puudus.
