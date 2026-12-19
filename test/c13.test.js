@@ -21,13 +21,27 @@ test('Ex1 ja Ex6 – omaniku kontroll ja kulu', async () => {
   assert.equal(choice.lockLevel({ usesRules: true, usesAuth: true, usesListeners: true }).points, 3)
   assert.equal(choice.lockLevel({}).points, 0)
   assert.equal(access.requireAccess(null), 401)
-  assert.equal(functions.isCycle('orders', 'counters'), false)
+  assert.deepEqual(functions.isCycle({ triggerPath: 'orders/{id}', writePath: 'events/{id}' }),
+    { cycle: false, reason: null })
+  assert.equal(functions.isCycle({
+    triggerPath: 'events/{id}/seats/{id}', writePath: 'events/first/seats/1'
+  }).cycle, true)
+  assert.equal(functions.isCycle({
+    triggerPath: 'events/{id}/seats/{id}', writePath: 'events/first'
+  }).cycle, false)
+  assert.deepEqual(functions.makeFirebaseJson(), require('../firebase.json'))
 })
 
 test('Kohalik Firebase', { skip: process.env.C13_TEST !== 'yes', timeout: 90000 }, async t => {
   const host = '127.0.0.1'
-  process.env.FIREBASE_AUTH_EMULATOR_HOST = host + ':9099'
-  process.env.FIRESTORE_EMULATOR_HOST = host + ':8080'
+  const ports = {
+    auth: Number(process.env.C13_AUTH_PORT ?? functions.EMULATORS.auth),
+    firestore: Number(process.env.C13_FIRESTORE_PORT ?? functions.EMULATORS.firestore),
+    storage: Number(process.env.C13_STORAGE_PORT ?? functions.EMULATORS.storage),
+    hosting: Number(process.env.C13_HOSTING_PORT ?? functions.EMULATORS.hosting)
+  }
+  process.env.FIREBASE_AUTH_EMULATOR_HOST = host + ':' + ports.auth
+  process.env.FIRESTORE_EMULATOR_HOST = host + ':' + ports.firestore
   const projectId = 'demo-piletikassa'
   const admin = require('firebase-admin/app')
   const server = admin.initializeApp({ projectId })
@@ -48,11 +62,11 @@ test('Kohalik Firebase', { skip: process.env.C13_TEST !== 'yes', timeout: 90000 
     const instance = app.initializeApp({ projectId, apiKey: 'demo', storageBucket: projectId + '.appspot.com' }, name)
     clients.push(instance)
     const auth = A.initializeAuth(instance, { persistence: A.inMemoryPersistence })
-    A.connectAuthEmulator(auth, 'http://' + host + ':9099', { disableWarnings: true })
+    A.connectAuthEmulator(auth, 'http://' + host + ':' + ports.auth, { disableWarnings: true })
     const store = F.getFirestore(instance)
-    F.connectFirestoreEmulator(store, host, 8080)
+    F.connectFirestoreEmulator(store, host, ports.firestore)
     const storage = S.getStorage(instance)
-    S.connectStorageEmulator(storage, host, 9199)
+    S.connectStorageEmulator(storage, host, ports.storage)
     return { auth, store, storage }
   }
   const own = client('oma')
@@ -126,21 +140,31 @@ test('Kohalik Firebase', { skip: process.env.C13_TEST !== 'yes', timeout: 90000 
     const sample = S.ref(own.storage, images.safePath(id, 'proov.png'))
     await assert.rejects(S.uploadBytes(sample, Buffer.from('tere'), { contentType: 'text/plain' }), denied)
     await assert.rejects(S.uploadBytes(sample, Buffer.from('tere')), denied)
-    const page = await fetch('http://127.0.0.1:5000/kontsert')
+    const page = await fetch('http://' + host + ':' + ports.hosting + '/kontsert')
     assert.match(await page.text(), /Piletikassa/)
   })
   await t.test('Ex5 – kordused kahes eksemplaris', async () => {
     let connections = 0
     function connect() { connections++; return db }
-    assert.throws(() => functions.makeTrigger({ connect, source: 'events', target: 'events' }))
+    assert.throws(() => functions.makeTrigger({ connect, listens: 'events', writes: 'events' }), /LÕPUTU TSÜKKEL/)
     const first = functions.makeTrigger({ connect })
     const second = functions.makeTrigger({ connect })
-    const a = { id: id + 'a', eventId: id, count: 2 }
-    const b = { id: id + 'b', eventId: id, count: 3 }
+    assert.equal(connections, 0)
+    const a = { eventId: id + 'a', data: { eventId: id, seats: 2 } }
+    const b = { eventId: id + 'b', data: { eventId: id, seats: 3 } }
     const results = await Promise.all([first(a), second(a), first(a), second(b), first(b)])
-    assert.equal(results.filter(Boolean).length, 2)
-    assert.equal((await db.doc('counters/' + id).get()).data().sold, 5)
-    assert.equal((await db.collection('markers').where('eventId', '==', id).get()).size, 2)
+    assert.equal(results.filter(result => result.done).length, 2)
+    assert.equal((await event.get()).data().changedSeats, 5)
+    for (const suffix of ['a', 'b']) {
+      assert.equal((await db.collection(functions.MARKERS).doc(id + suffix).get()).exists, true)
+    }
+    const failed = id + '-failed'
+    await assert.rejects(functions.applyOnce(db, failed, async () => {
+      await Promise.resolve()
+      throw new Error('proov')
+    }), /proov/)
+    assert.equal((await db.collection(functions.MARKERS).doc(failed).get()).exists, false)
+    assert.equal(await functions.applyOnce(db, failed, () => {}), true)
     assert.equal(connections, 2)
   })
 })

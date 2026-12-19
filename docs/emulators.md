@@ -1,22 +1,42 @@
 # Ex5. Korduvad sündmused
 
-Tegin slaidide põhjal oma õppenäite. Stardifaile ega õpetaja teste arhiivis ei olnud.
-
 | Küsimus | HTTP | Firestore |
 |---|---|---|
-| Algus | päring | dokumendi muutus |
-| Sisend | päised ja keha | sündmuse andmed |
-| Vastus | olekukood ja keha | töö lõpeb |
-| Kordus | klient võib uuesti küsida | sama sündmus võib korduda |
-| Võti | toimingu tunnus | sündmuse tunnus |
-| Näide | tellimuse vastuvõtt | müüdud piletite loendus |
+| Algus | HTTP-päring | dokumendi loomine |
+| Sisend | päised ja keha | sündmuse ID ja dokumendi andmed |
+| Vastus | olekukood ja keha | taustatöö lõpeb |
+| Kordus | klient võib uuesti küsida | platvorm võib sama sündmuse uuesti saata |
+| Korduse tuvastamine | toimingu tunnus | sündmuse ID-ga märgidokument |
+| Näide | töö, mida klient üksi teha ei saa | tellimuse järel kohtade loendamine |
 
-Kutsusin kohalikku funktsiooni ise viiel korral kahe eksemplari kaudu. Mõlemad kasutasid sama Firestore’i emulaatorit. Kahe pileti sündmus tuli kolm korda ja kolme pileti sündmus kaks korda. Lihtsa liitmise tulemus oleks 12. Tehinguga sain 5 piletit ja 2 märget. Ühenduse loomise funktsiooni kutsuti 2 korda. See ei mõõda TCP ühenduste arvu.
+Päästik töötab **pärast** kirjutust. Sobimatu kliendi kirjutuse peatavad turvareeglid enne andmete muutmist. `bookingCounter` kuulab uusi `orders` dokumente ja liidab `seats` väärtuse sündmuse `changedSeats` loendurile. Eraldi `functionEvents` dokument märgib, milline sündmus töödeldi.
 
-Tehing loeb esmalt sündmuse märget. Uue sündmuse puhul salvestab ta märke ja suurendab loendurit korraga. Tellimus ja loendur on eri kogudes. Sama lähte- ja sihtkoguga päästiku loomine andis oodatud vea.
+Sama Firestore'i tehing loeb sündmuse märki, ootab töö lõppu, suurendab loendurit `FieldValue.increment`-iga ja loob märgi. Kui töö viskab vea, ei jää märki; järgmine katse saab tööd uuesti teha. Sama sündmuse paralleelsed kordused ei loe kohti mitu korda.
 
-Kohalikus katses töötas märgi kontroll ilma teenusekonto võtmeta, kasutades Authi emulaatori märki. Pilves on vaja allkirja kontrolli. Emulaator ei kinnita kõiki liitindekseid ega mõõda arvet. Külmkäivituse aega ei mõõtnud.
+Kahe isendi viie kutsega oli sisend 2 + 2 + 2 + 3 + 3. Mõõtmisel sain 5 müüdud kohta ja kaks märki, mitte 12 kohta. Esimene kutse ühendub laisalt ja sama isend kasutab ühendust järgmistel kutsetel. Seetõttu kutsuti ühenduse loomise funktsiooni kaks korda. See arv ei mõõda TCP ühendusi ega pilve külmkäivituse kestust.
 
-Kasutasin Authi, Firestore’i, Storage’i ja Hostingu emulaatoreid. Functions teenust ei käivitanud. Pilves vajaks see Blaze’i plaani, piirkonna valikut ning orders dokumendi loomise sidumist funktsiooniga. Päris sündmuste edastust ei kontrollinud.
+Tsüklivalvur lükkab tagasi konfiguratsiooni, mis kuulab ja kirjutab sama kollektsiooni. Kirjutus vanemdokumenti ei käivita alamkollektsiooni päästikut. Lõputu käivitumine võib korrutada nii funktsiooni kutseid kui ka andmebaasi kirjutusi.
 
-[Kohalik Auth](https://firebase.google.com/docs/emulator-suite/connect_auth)
+## Kohalik käivitamine
+
+`firebase.json` teenuste ja portide kontrolliks kasuta `makeFirebaseJson()`-i failist `cloud/functions.js`. Seadistuse muutmisel:
+
+```text
+node -e "require('fs').writeFileSync('firebase.json',JSON.stringify(require('./cloud/functions').makeFirebaseJson(),null,2)+'\n')"
+```
+
+Paigalda juurkaustas sõltuvused käsuga `npm ci` ja Functions-kausta omad käsuga `npm ci --prefix functions`. Käivita ainult kohalik demo-projekt:
+
+```text
+firebase emulators:start --project demo-piletikassa
+```
+
+Kontrollimiseks kasuta `C13_TEST=yes` ja käivita `node --test test/c13.test.js`. Teamsi eraldi `check-functions.js` jäeti hoidlasse lisamata. Tööks pole vaja pilveprojekti ega teenusekonto võtit.
+
+## Emulaatori piirangud
+
+- Komposiitindeksid ei pruugi emulaatoris puudumisel viga anda.
+- Kohalik katse ei kontrolli pilvekvooti ega hinda.
+- Ühenduse loomise loendur mõõdab kohalikke isendeid, mitte pilve konteineri külmkäivituse kestust.
+
+Ekspordi kohalikke andmeid käsuga `firebase emulators:export ./emulator-data --project demo-piletikassa`. Impordi need järgmisel käivitusel valikuga `--import=./emulator-data`. Pilve ei avaldatud.
