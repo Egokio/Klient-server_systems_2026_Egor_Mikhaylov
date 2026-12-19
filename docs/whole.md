@@ -26,3 +26,7 @@ Harjutuse vigases näites oli viimasest proovist 365 päeva, asukoht sama ja taa
 Redis aitab korduvatel lugemistel, aga andmed võivad vananeda. Järjekord sobib pikale tööle, kuid tuleb arvestada kordustega. Kubernetes vajab klastri hooldust ja GraphQL päringute piiramist. Iga uus kiht vajab ka seiret ja inimest, kes oskab vea leida.
 
 Mõõdan päringu teed ja parandan kõige aeglasema osa.
+
+## Järelkontroll Teamsi materjalidega
+
+Kohandasin mooduli Teamsi kontrolli liidesega ja läbisin kohalikud testid. Õpetaja materials/check-summary.js vajab C09 MySQL baasi ja selle event-tabelit; seda kontrolli ei käivitanud. Kohalik jälg on SQLite mõõtmine.

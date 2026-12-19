@@ -23,3 +23,7 @@ Sorteerisin ajad ja ümardasin järjekorranumbri üles. Nelja aeglase päringu k
 | Eesmärk | leia üks juhtum | märka korduvat viga |
 
 Asendasin muutuvad numbrid ja pikad tunnused enne räsi arvutamist. 100 erineva tunnusega sama viga ja üks teine viga andsid 2 rühma ning 4 teadet mälus. E-posti ei lisanud. Väliseid teavitusi ei saatnud.
+
+## Järelkontroll Teamsi materjalidega
+
+Teamsi algsete materjalidega läbis materials/check-metrics.js 27 kontrolli. Saja kohaliku päringu keskmine oli 6 ms, p50 1 ms, p95 4 ms ja p99 132 ms. Veamäär 4%. 101 teadet andsid kaks rühma ja neli väljaminevat näidisteadet mälus.

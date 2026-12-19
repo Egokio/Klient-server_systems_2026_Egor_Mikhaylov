@@ -22,3 +22,7 @@ Iga töö ootas 200 ms ja tegi seejärel kohaliku päringu. Kahe korraga tööta
 Slaidi näidisandmetes olid 50, 100 ja 200 kasutaja p95 ajad 61, 190 ja 940 ms. Valisin piiriks 150 ms. Esimene ületus oli 100 kasutaja juures. Neid kasutajaid ma ei käivitanud. Kui ooteaeg on 200 ms, päring 5 ms ja rakendus 1 ms, uurin esmalt järjekorda. Kümne rea eraldi laadimisel tuleb 11 päringut, sobiva liitmisega üks. Sama koodi kordamisel võib mõõta ainult vahemälu.
 
 [Node’i SQLite](https://nodejs.org/api/sqlite.html)
+
+## Järelkontroll Teamsi materjalidega
+
+Kohandasin mooduli Teamsi kontrolli liidesega ja läbisin uue liidesega kohalikud SQLite testid. Õpetaja materials/check-load.js jäi käivitamata: eraldi C09 MySQL konteiner pordil 3309 ei olnud saadaval. SQLite mõõtmised ei ole MySQL mõõtmised.

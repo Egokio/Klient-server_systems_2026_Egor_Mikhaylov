@@ -53,13 +53,14 @@ test('Ex1 – elusolek ja valmisolek', async t => {
     assert.equal((await get('/health/ready')).status, 200)
   }
   const lines = []
-  const record = log.makeLogger({ write: line => lines.push(JSON.parse(line)) })
+  const record = log.makeLogger({ out: line => lines.push(JSON.parse(line)) })
   const sample = { requestId: crypto.randomUUID(), status: 200, ms: 2, nested: { email: 'näide', card: 'näide' }, password: 'näide', authorization: 'näide' }
-  record('debug', sample)
-  record('info', sample)
+  record('debug', 'katse', sample)
+  record('info', 'katse', sample)
   assert.equal(lines.length, 1)
-  assert.deepEqual(Object.keys(lines[0]), log.REQUIRED_FIELDS)
-  assert.throws(() => record('info', {}))
+  assert.ok(log.REQUIRED_FIELDS.every(key => key in lines[0]))
+  assert.equal(lines[0].nested.email, '[eemaldatud]')
+  assert.throws(() => record('info', 'katse'))
 })
 
 test('Ex2 – 100 järjestikust kohalikku päringut', async t => {
@@ -73,22 +74,22 @@ test('Ex2 – 100 järjestikust kohalikku päringut', async t => {
   for (let i = 1; i <= 100; i++) {
     const res = await get('/events')
     assert.equal(res.body[0].id, i)
-    values.add(res.ms, res.status)
+    values.add({ durationMs: res.ms, err: res.status >= 500 })
   }
   const result = values.summary()
-  console.log('Keskmine, p50, p95, p99', [result.mean, result.p50, result.p95, result.p99].map(round))
-  assert.equal((await get('/metrics')).body.total, 100)
+  console.log('Keskmine, p50, p95, p99', [result.average, result.p50, result.p95, result.p99].map(round))
+  assert.equal((await get('/metrics')).body.requests, 100)
   const small = metrics.makeMetrics()
-  for (let i = 1; i <= 10; i++) small.add(i === 10 ? 121 : 1)
+  for (let i = 1; i <= 10; i++) small.add({ durationMs: i === 10 ? 121 : 1 })
   const s = small.summary()
-  assert.deepEqual([s.mean, s.p50, s.p95, s.p99], [13, 1, 121, 121])
-  assert.ok(metrics.shouldAlert({ total: 100, errors: 12 }))
-  assert.equal(metrics.shouldAlert({ total: 3, errors: 3 }), false)
+  assert.deepEqual([s.average, s.p50, s.p95, s.p99], [13, 1, 121, 121])
+  assert.ok(metrics.shouldAlert({ requests: 100, errorRatePercent: 12 }).warnOn)
+  assert.equal(metrics.shouldAlert({ requests: 3, errorRatePercent: 100 }).warnOn, false)
   const sent = []
   const reporter = metrics.makeErrorReporter({ send: item => sent.push(item) })
   for (let i = 1; i <= 100; i++) reporter.report(Error('Üritus ' + i + ' ' + crypto.randomUUID()), { status: 500, email: 'näide' })
   reporter.report(Error('Andmebaas'))
-  assert.equal(reporter.groups.size, 2)
+  assert.equal(reporter.groupCount(), 2)
   assert.equal(sent.length, 4)
   assert.ok(sent.every(item => !item.email))
 })
@@ -108,7 +109,7 @@ test('Ex3 – pooleliolev töö ja kaitselüliti', async t => {
   await once(socket, 'connect')
   socket.write('GET /events HTTP/1.1\r\nHost: localhost\r\n\r\n')
   await active
-  const stopped = shutdown.stop()
+  const stopped = shutdown.close()
   socket.write('GET /health/alive HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n')
   const next = net.connect(port, host)
   const [error] = await once(next, 'error')
@@ -118,20 +119,21 @@ test('Ex3 – pooleliolev töö ja kaitselüliti', async t => {
   await stopped
   assert.deepEqual(answer.match(/HTTP\/1.1 \d+/g), ['HTTP/1.1 200', 'HTTP/1.1 503'])
   let attempts = 0
-  const call = resilience.makeCircuitBreaker({ call: async () => {
+  const breaker = resilience.makeCircuitBreaker()
+  const operation = async () => {
     attempts++
     await pause(120)
     throw Error('Katse')
-  } })
+  }
   const times = []
   for (let i = 0; i < 4; i++) {
     const start = performance.now()
-    await call()
+    await breaker.call(operation).catch(() => {})
     times.push(round(performance.now() - start))
   }
   assert.equal(attempts, 3)
   console.log('Lüliti ms', times)
-  assert.deepEqual(resilience.partiallyWorking({ events: true, recommendations: false }), { visible: true, missing: ['recommendations'] })
+  assert.deepEqual(resilience.partiallyWorking({ events: true, recommendations: false }), { shown: true, missing: ['recommendations'] })
 })
 
 test('Ex4 – vastuse pakkimine', async t => {
@@ -144,10 +146,10 @@ test('Ex4 – vastuse pakkimine', async t => {
   assert.deepEqual(z.brotliDecompressSync(br), json)
   const random = require('node:crypto').randomBytes(50000)
   console.log('JSON, gzip, br, juhuslik gzip', json.length, gzip.length, br.length, z.gzipSync(random).length)
-  assert.ok(cache.shouldCompress('application/json', json.length))
-  assert.equal(cache.shouldCompress('image/jpeg', 50000), false)
-  assert.equal(cache.pickStrategy({ html: true }), 'no-cache')
-  assert.equal(cache.requestsToServer(100000, 0.92), 8000)
+  assert.ok(cache.shouldCompress('application/json', json.length).compress)
+  assert.equal(cache.shouldCompress('image/jpeg', 50000).compress, false)
+  assert.equal(cache.pickStrategy({ assetKind: 'html' }), 'short lifetime + validation')
+  assert.equal(cache.requestsToServer({ requests: 100000, hitRate: 0.92 }).toServer, 8000)
 })
 
 test('Ex5 – 50 000 näidisrida', async t => {
@@ -177,12 +179,12 @@ test('Ex5 – 50 000 näidisrida', async t => {
     }
     console.log('Kogumi mudel', size, round(performance.now() - start))
   }
-  assert.equal(load.poolWaitMs({ position: 6, pool: 2, duration: 200 }), 400)
-  assert.equal(load.requestsTotal({ rows: 10, joined: false }), 11)
-  assert.equal(load.requestsTotal({ rows: 10, joined: true }), 1)
-  const curve = [{ users: 50, p95: 61 }, { users: 100, p95: 190 }, { users: 200, p95: 940 }]
-  assert.equal(load.findBreakingPoint(curve, 150).users, 100)
-  assert.equal(load.diagnosis({ queue: 200, query: 5, app: 1 }), 'järjekord')
+  assert.equal(load.poolWaitMs({ requests: 6, poolSize: 2, requestMs: 200 }).lastWaitMs, 400)
+  assert.equal(load.requestsTotal({ rowCount: 10, inLoop: true }), 11)
+  assert.equal(load.requestsTotal({ rowCount: 10, inLoop: false }), 1)
+  const curve = [{ load: 50, p95: 61 }, { load: 100, p95: 190 }, { load: 200, p95: 940 }]
+  assert.equal(load.findBreakingPoint(curve).breakingPoint, 100)
+  assert.equal(load.diagnosis({ poolWait: 200, dbTimeMs: 5, cpu: 1 }).bottleneck, 'connection pool')
 })
 
 test('Ex6 – üks päring ja ajakulu', async t => {
@@ -200,12 +202,11 @@ test('Ex6 – üks päring ja ajakulu', async t => {
   const result = await get('/events')
   assert.equal(result.body[0].seats, 24)
   console.log('Kokku ms, db ms, db %', round(result.ms), round(dbMs), round(100 * dbMs / result.ms))
-  assert.equal(summary.budget(), 200)
-  assert.deepEqual(summary.fitsBudget({ db: 420, code: 4 }), { total: 424, fits: false, largest: 'db' })
-  assert.equal(summary.recoveryDrill({ backup: false, testedDaysAgo: 91, correct: false }).length, 3)
-  assert.deepEqual(summary.recoveryDrill({ backup: true, testedDaysAgo: 2, correct: true }), [])
-  const drill = { backup: true, testedDaysAgo: 365, correct: true, separate: false, restoreMs: 1100, targetMs: 1000 }
-  assert.deepEqual(summary.recoveryDrill(drill), ['taastamine proovimata', 'sama asukoht', 'taastamine liiga aeglane'])
+  assert.equal(summary.budget().total, 200)
+  assert.deepEqual(summary.fitsBudget({ db: 420, code: 4 }), { total: 424, fits: false, placeToFix: 'db', placeMs: 420 })
+  assert.equal(summary.recoveryDrill({ daysSinceLastDrill: 91, measuredRtoMin: 180, allowedRtoMin: 60, backupAgeHours: 72 }).findings.length, 3)
+  assert.equal(summary.recoveryDrill({ daysSinceLastDrill: 2, measuredRtoMin: 20, allowedRtoMin: 60, backupAgeHours: 6 }).ok, true)
+  assert.equal(summary.needsTool({ tool: 'iac', problem: 'korratav' }).advice, 'consider')
   const fs = require('node:fs')
   const path = require('node:path')
   const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'c16-test-'))

@@ -6,7 +6,7 @@ const { makeShutdown } = require('./resilience')
 
 // C16 eraldi kohalik Piletikassa. Ainult näidisandmed.
 exports.createApp = ({ check = () => true, limit = 400, events = () => [], write } = {}) => {
-  const log = makeLogger({ write })
+  const log = makeLogger({ out: write })
   const metrics = makeMetrics()
   const server = http.createServer(async (req, res) => {
     const start = performance.now()
@@ -16,8 +16,8 @@ exports.createApp = ({ check = () => true, limit = 400, events = () => [], write
     res.setHeader('Cache-Control', 'no-store')
     res.on('finish', () => {
       const ms = performance.now() - start
-      metrics.add(ms, res.statusCode)
-      log(res.statusCode >= 500 ? 'error' : 'info', { requestId, status: res.statusCode, ms })
+      metrics.add({ durationMs: ms, err: res.statusCode >= 500 })
+      log(res.statusCode >= 500 ? 'error' : 'info', 'HTTP vastus', { requestId, status: res.statusCode, ms })
     })
     function send(status, body) {
       res.statusCode = status
@@ -29,7 +29,8 @@ exports.createApp = ({ check = () => true, limit = 400, events = () => [], write
     }
     if (req.url === '/health/alive') return send(200, 'alive')
     if (req.url === '/health/ready') {
-      const state = await withLimit({ db: check }, limit)
+      const probe = withLimit({ db: async () => { if (!await check()) throw Error('Andmebaas pole valmis') } }, limit)
+      const state = { db: await probe.db().then(() => 'ok', () => 'broken') }
       return send(state.db === 'ok' ? 200 : 503, state)
     }
     if (req.url === '/metrics') return send(200, metrics.summary())
@@ -45,6 +46,6 @@ exports.createApp = ({ check = () => true, limit = 400, events = () => [], write
 if (require.main === module) {
   const { server, shutdown } = exports.createApp({ events: () => [{ id: 1, name: 'Kontsert' }] })
   server.listen(31616, '127.0.0.1')
-  process.once('SIGINT', shutdown.stop)
-  process.once('SIGTERM', shutdown.stop)
+  process.once('SIGINT', shutdown.close)
+  process.once('SIGTERM', shutdown.close)
 }

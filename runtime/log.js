@@ -1,30 +1,47 @@
-exports.CHANGES = ['koormus', 'privaatsus', 'seire', 'tõrked', 'taastamine']
-exports.HEALTH_TRAP = 'Andmebaasi tõrge ei nõua rakenduse taaskäivitust.'
-exports.withLimit = async (checks, ms = 400) => {
-  const result = {}
-  await Promise.all(Object.entries(checks).map(async ([name, check]) => {
+exports.CHANGES = {
+  users: 'Kasutajate arv ja koormus võivad muutuda.',
+  data: 'Päris kasutaja andmeid tuleb kaitsta.',
+  network: 'Sõltuvused ei vasta alati õigel ajal.',
+  faults: 'Küsimus pole kas, vaid millal tekib tõrge.',
+  silence: 'Vaikus ei tähenda korrasolekut: keegi ei vaata.'
+}
+exports.HEALTH_TRAP = 'Andmebaasi tõrge viiks elusoleku kontrollis taaskäivituste tormiks.'
+exports.withLimit = (dependencies, ms = 400) => Object.fromEntries(
+  Object.entries(dependencies).map(([name, check]) => [name, async () => {
+    if (ms === null) return check()
     let timer
     try {
-      const work = Promise.resolve().then(check)
-      const timeout = new Promise(resolve => { timer = setTimeout(() => resolve(false), ms) })
-      const ok = await (ms === null ? work : Promise.race([work, timeout]))
-      result[name] = ok ? 'ok' : 'broken'
-    } catch { result[name] = 'broken' }
-    finally { clearTimeout(timer) }
-  }))
+      return await Promise.race([
+        Promise.resolve().then(check),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error('Ajalõpp: ' + name)), ms)
+        })
+      ])
+    } finally { clearTimeout(timer) }
+  }])
+)
+exports.LEVELS = ['debug', 'info', 'warn', 'error']
+exports.REQUIRED_FIELDS = ['at', 'level', 'message', 'requestId']
+exports.FORBIDDEN_FIELDS = ['password', 'authorization', 'card', 'email', 'cookie', 'token', 'secret', 'set-cookie', 'session']
+exports.adviseLevel = env => env === 'development' ? 'debug' : 'info'
+
+const clean = (value, ancestors = new Set()) => {
+  if (value === null || typeof value !== 'object') return value
+  if (ancestors.has(value)) return '[ringviide]'
+  ancestors.add(value)
+  const result = Array.isArray(value) ? value.map(item => clean(item, ancestors)) :
+    Object.fromEntries(Object.entries(value).map(([key, item]) => [
+      key, exports.FORBIDDEN_FIELDS.includes(key.toLowerCase()) ? '[eemaldatud]' : clean(item, ancestors)
+    ]))
+  ancestors.delete(value)
   return result
 }
-exports.LEVELS = ['debug', 'info', 'warn', 'error']
-exports.REQUIRED_FIELDS = ['time', 'level', 'requestId', 'status', 'ms']
-exports.FORBIDDEN_FIELDS = ['password', 'authorization', 'card', 'email', 'cookie', 'token']
-exports.adviseLevel = env => env === 'development' ? 'debug' : 'info'
-exports.makeLogger = ({ level = 'info', write = console.log } = {}) => {
-  return (kind, data) => {
-    if (!exports.LEVELS.includes(kind) || exports.LEVELS.indexOf(kind) < exports.LEVELS.indexOf(level)) return
-    if (!/^[0-9a-f-]{36}$/.test(data.requestId)) throw Error('Puudub päringu tunnus')
-    if (!Number.isInteger(data.status) || !Number.isFinite(data.ms)) throw Error('Vigane mõõtmine')
-    // Ainult lubatud väljad. Päised ja pesastatud objektid jäävad välja.
-    write(JSON.stringify({ time: new Date().toISOString(), level: kind,
-      requestId: data.requestId, status: data.status, ms: data.ms }))
+exports.makeLogger = ({ level = 'info', out = console.log, at = () => new Date() } = {}) => {
+  return (kind, message, data = {}) => {
+    if (!exports.LEVELS.includes(kind) || exports.LEVELS.indexOf(kind) < exports.LEVELS.indexOf(level)) return null
+    if (typeof data.requestId !== 'string' || !data.requestId) throw Error('Puudub päringu tunnus')
+    const row = { ...clean(data), at: at().toISOString(), level: kind, message }
+    out(JSON.stringify(row))
+    return row
   }
 }

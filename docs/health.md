@@ -16,3 +16,7 @@ Käivitasin Windowsis Node.js 26.15.0 käsuga node --test --test-timeout=15000 t
 Igas lahtris on üks katse. Vaikimist matkisin 1650 ms pausiga. Piiri korral oli vastuses db väärtus broken. Piir käib iga sõltuvuse kohta eraldi, et teaksin, kes ei vasta. Piir lõpetab ootamise, taustatöö võib edasi kesta. Pärast taastumist sai valmisoleku päring jälle 200. Elusoleku kontroll ei küsi andmebaasilt midagi. Nii ei teki tarbetuid taaskäivitusi.
 
 Logija väljastab JSON-rea ainult väljadega time, level, requestId, status ja ms. Päringu juhuslik tunnus seob vastuse logiga. Kasutaja tunnust pole selles näites vaja. Ka pesastatud e-post, kaardiandmed ja päised jäid välja. Info tasemel andsid debug ja info kokku ühe rea. Avalikus rakenduses tuleb arvestada koormuse, privaatsuse, seire, tõrgete ja taastamisega.
+
+## Järelkontroll Teamsi materjalidega
+
+Teamsi algsed materjalid leidsin hiljem. Käivitasin õpetaja faili materials/check-log.js muutmata kujul koos kaasas antud runtime/health.js failiga: 24 kontrolli läbisid. Vaikiv sõltuvus andis piiriga 503 ja 402 ms; piirita ei tulnud 1500 ms jooksul vastust. Logis eemaldati ka pesastatud tundlikud väljad.

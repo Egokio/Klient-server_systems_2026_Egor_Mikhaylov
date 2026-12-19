@@ -18,3 +18,7 @@ Kaitselüliti kolm esimest kutset võtsid 130,361 ms, 125,237 ms ja 125,241 ms. 
 Kontrollisin osalist kuvamist soovituste puudumisel. Teised tabeliread on kavandatud käitumine. Makse tulemust ei tohi oletada.
 
 [Node’i HTTP-server](https://nodejs.org/api/http.html)
+
+## Järelkontroll Teamsi materjalidega
+
+Teamsi algne materials/check-resilience.js läbis 16 kontrolli. Sulgemine ootas 220 ms; vana ühenduse järgmine päring sai 503 ja uus ei ühendunud. Kolm aeglast kutset võtsid 121–125 ms, neljas 0 ms.

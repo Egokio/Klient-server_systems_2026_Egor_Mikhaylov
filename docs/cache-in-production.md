@@ -28,3 +28,7 @@ Näites algab pakkimine 1024 baidist. Juba kodeeritud vastuse jätan vahele. Muu
 Kui 100 000 päringust saavad 92% vastuse CDN-ist, jõuab algserverini 8000. See on arvutus. CDN-i ei seadistanud. Vigast vastust ei tohiks pikalt säilitada, sest siis näeb kasutaja vana viga ka pärast parandust.
 
 [Node’i zlib](https://nodejs.org/api/zlib.html)
+
+## Järelkontroll Teamsi materjalidega
+
+Teamsi algne materials/check-performance.js läbis 13 kontrolli: JSON 40 385 baiti, gzip 1337 baiti, Brotli 739 baiti. Juhusliku sisu 50 000 baiti paisus 50 038 baidini.
