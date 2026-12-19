@@ -21,7 +21,9 @@ export function createApp(env=process.env) {
       res.set('Access-Control-Allow-Origin',origin);
       res.set('Access-Control-Allow-Credentials','true');
       res.set('Access-Control-Allow-Headers','Content-Type');
-      res.set('Access-Control-Allow-Methods','GET, HEAD, POST, PUT, PATCH');
+      res.set('Access-Control-Allow-Methods',options.methods.join(', '));
+      res.set('Access-Control-Expose-Headers',options.exposedHeaders.join(', '));
+      if (req.method==='OPTIONS') res.set('Access-Control-Max-Age',String(options.maxAge));
     }
     if (req.method==='OPTIONS') return res.status(204).end();
     next();

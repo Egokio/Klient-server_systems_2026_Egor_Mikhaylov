@@ -14,7 +14,7 @@ export const OrderSchema = z.object({
 export const EventPut = z.object({name:text,venue:text,price:z.number().nonnegative(),
   note:z.string().max(500).transform(cleanText).optional()}).strict();
 export const EventChange = EventPut.partial().refine(x=>Object.keys(x).length>0,'Vähemalt üks väli');
-const fields = {q:z.string().optional(),sort:z.string().optional(),page:z.string().optional(),per:z.string().optional()};
+const fields = {search:z.string().optional(),q:z.string().optional(),sort:z.string().optional(),page:z.string().optional(),per:z.string().optional()};
 for (const key of FILTERABLE) fields[key] = z.string().optional();
 export const ListQuery = z.object(fields).strip().transform((value,ctx)=>{
   try { return createPlan(value); }

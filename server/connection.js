@@ -7,7 +7,8 @@ export function corsOptions(env={}) {
     try { return /^https?:\/\//.test(s) && new URL(s).origin===s; }
     catch { return false; }
   });
-  return {origins,credentials:origins.length>0};
+  return {origins,credentials:origins.length>0,exposedHeaders:['Location'],maxAge:600,
+    methods:['GET','HEAD','POST','PUT','PATCH','OPTIONS']};
 }
 export function isAllowed(settings,origin) {
   return origin===undefined || settings.origins.includes(origin);
@@ -18,12 +19,12 @@ export const STYLES = {
     buyTickets:option(1,false,'Üks isiklik ost')},
   GraphQL:{events:option(1,false,'POST valitud väljadega'),seatmap:option(1,false,'Sündmus ja plaan koos'),
     buyTickets:option(1,false,'Üks muutmine')},
-  gRPC:{events:option(1,false,'ListEvents'),seatmap:option(2,false,'GetEvent ja GetSeatmap'),
-    buyTickets:option(1,false,'BuyTickets')}
+  gRPC:{events:option(1,false,'Üks ListEvents kutse'),seatmap:option(2,false,'GetEvent ja GetSeatmap'),
+    buyTickets:option(1,false,'Üks BuyTickets kutse')}
 };
-export function suggestStyle({internal=false,complex=false,cache=false}) {
+export function suggestStyle({internal=false,complex=false,cache=false,client,latencySensitive=false,entityDepth=0}={}) {
   if (cache) return 'REST';
-  if (internal) return 'gRPC';
-  if (complex) return 'GraphQL';
+  if (internal || (client==='service' && latencySensitive)) return 'gRPC';
+  if (complex || (client==='mobile' && entityDepth>2)) return 'GraphQL';
   return 'REST';
 }

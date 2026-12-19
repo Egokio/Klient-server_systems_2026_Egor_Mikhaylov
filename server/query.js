@@ -1,49 +1,48 @@
 import {ServiceError} from './layers.js';
 export const SORTABLE = ['id','name','price','start','free'];
-export const FILTERABLE = ['venue','min_price','max_price','min_free'];
+export const FILTERABLE = ['venue','min_price','max_price','free_at_least','min_free'];
+export const PAGE_DEFAULT = 20;
 export const PAGE_MAX = 100;
-function positive(value,fallback) {
-  const n = Number(value);
-  return Number.isSafeInteger(n) && n>0 ? n : fallback;
+export function readPage({page,per}={}) {
+  const n = Math.max(1,parseInt(page,10) || 1);
+  const k = Math.min(PAGE_MAX,Math.max(1,parseInt(per,10) || PAGE_DEFAULT));
+  return {page:n,per:k,offset:(n-1)*k};
 }
-export function readPage(query) {
-  return {page:positive(query.page,1), per:Math.min(PAGE_MAX,positive(query.per,20))};
-}
-export function readSort(sort='id') {
+export function readSort(sort='start') {
   const field = typeof sort==='string' ? sort.replace(/^-/,'') : '';
   if (!SORTABLE.includes(field)) {
-    throw new ServiceError('invalid','Vigane järjestus',{sort:'Lubatud: '+SORTABLE.join(', ')});
+    throw new ServiceError('invalid','Vigane järjestus',{sort:'lubatud: '+SORTABLE.join(', ')});
   }
-  return {field,desc:sort.startsWith('-')};
+  return {field,dir:sort.startsWith('-') ? -1 : 1};
 }
-export function readFilters(query) {
+export function readFilters(query={}) {
   const filters = {};
   for (const key of FILTERABLE) {
     const value = query[key];
-    if (value === undefined) continue;
+    if (value === undefined || !String(value).trim()) continue;
     if (key==='venue') { filters.venue = String(value).trim(); continue; }
     const n = Number(value);
-    if (!String(value).trim() || !Number.isFinite(n) || n<0 || (key==='min_free' && !Number.isInteger(n))) {
+    if (!Number.isFinite(n) || n<0 || (['min_free','free_at_least'].includes(key) && !Number.isInteger(n))) {
       throw new ServiceError('invalid','Vigane filter',{[key]:'Ootan mittenegatiivset arvu'});
     }
-    filters[key] = n;
+    filters[key === 'min_free' ? 'free_at_least' : key] = n;
   }
   return filters;
 }
 export function createPlan(query={}) {
-  return {...readPage(query),sort:readSort(query.sort),filters:readFilters(query),q:(query.q || '').trim().toLowerCase()};
+  return {...readPage(query),sort:readSort(query.sort),filters:readFilters(query),
+    search:String(query.search ?? query.q ?? '').trim().toLowerCase()};
 }
 export function apply(events,plan) {
-  const {sort,filters:f,page,per,q} = plan;
+  const {sort,filters:f,page,per,offset,search} = plan;
   const rows = events.map(e=>({...e,free:e.seats-e.sold})).filter(e=>
-    e.name.toLowerCase().includes(q) && (!f.venue || e.venue===f.venue) &&
-    e.price >= (f.min_price ?? 0) && e.price <= (f.max_price ?? Infinity) && e.free >= (f.min_free ?? 0));
+    (e.name.toLowerCase().includes(search) || e.venue.toLowerCase().includes(search)) &&
+    (!f.venue || e.venue===f.venue) &&
+    e.price >= (f.min_price ?? 0) && e.price <= (f.max_price ?? Infinity) && e.free >= (f.free_at_least ?? 0));
   rows.sort((a,b)=>{
     const x = a[sort.field], y = b[sort.field];
-    const cmp = typeof x==='string' ? x.localeCompare(y,'et') : x-y;
-    return (sort.desc ? -cmp : cmp) || a.id-b.id;
+    return (x===y ? 0 : (x>y ? 1 : -1)*sort.dir) || a.id-b.id;
   });
   const total = rows.length;
-  const start = (page-1)*per;
-  return {rows:rows.slice(start,start+per),total,page,pages:Math.max(1,Math.ceil(total/per))};
+  return {rows:rows.slice(offset,offset+per),total,page,per,pages:Math.max(1,Math.ceil(total/per))};
 }
