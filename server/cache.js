@@ -63,50 +63,86 @@ function cacheHeader(kind) {
 module.exports = { stateTag, tagsEqual, answerRead, answerWrite, cacheHeader, httpDate };
 
 // C08. Aeglase kliendi teated ja serveri vahemälu.
-const STRATEGIES = ['buffer','drop_new','drop_old','last_only']
-function createStream(strategy,limit=3) {
-  if (!STRATEGIES.includes(strategy) || limit<1) throw Error('Vigane puhver')
-  const queue = []
-  let lost = 0
+const STRATEGIES = Object.assign(['buffer','drop_new','drop_old','last_only'],{
+  buffer:{loses:'mitte midagi',fits:'tootmises mitte kunagi'},
+  drop_new:{loses:'uued sõnumid',fits:'vanemad sõnumid tuleb saata'},
+  drop_old:{loses:'vanad sõnumid',fits:'uuemad sõnumid on tähtsamad'},
+  last_only:{loses:'vahepealsed seisud',fits:'ainult viimane seis on tähtis'}
+})
+function createStream(options,limit=3) {
+  const legacy=typeof options==='string'
+  const {strategy,cap,send}=legacy ? {strategy:options,cap:limit} : options
+  if (!STRATEGIES.includes(strategy) || cap<1) throw Error('Vigane puhver')
+  const queue=[]
+  let lost=0
   function push(value) {
     if (strategy==='last_only') {
       lost += queue.length
-      queue.length = 0
+      queue.length=0
     }
-    if (queue.length>=limit && strategy!=='buffer') {
+    if (queue.length>=cap && strategy!=='buffer') {
       lost++
       if (strategy==='drop_new') return
       queue.shift()
     }
     queue.push(value)
   }
-  return {queue,push,get lost(){return lost},read:()=>queue.shift()}
+  function clear(max=Infinity) {
+    let count=0
+    while (queue.length && count<max) {
+      send(queue.shift())
+      count++
+    }
+    return count
+  }
+  return legacy ? {queue,push,get lost(){return lost},read:()=>queue.shift()} :
+    {add:push,pending:()=>queue.length,lost:()=>lost,clear}
 }
 function shouldClose(socket,limit=1024*1024) {
-  return socket.bufferedAmount > limit
+  return (typeof socket==='number' ? socket : socket.bufferedAmount)>limit
 }
-function createCache(max=100,ttl=60000,now=Date.now) {
+function createCache(options={},ttl=60000,now=Date.now) {
+  const {cap=100,clock=now,ttl:lifetime=ttl}=typeof options==='number' ? {cap:options} : options
   const entries = new Map()
+  let hits=0, misses=0
+  function purge() {
+    for (const [k,item] of entries) if (item.end<=clock()) entries.delete(k)
+  }
   function set(key,value,tags=[]) {
     entries.delete(key)
-    for (const [k,item] of entries) if (item.end<=now()) entries.delete(k)
-    entries.set(key,{value,tags,end:now()+ttl})
-    if (entries.size>max) entries.delete(entries.keys().next().value)
+    purge()
+    entries.set(key,{value,tags,end:clock()+lifetime})
+    if (entries.size>cap) entries.delete(entries.keys().next().value)
   }
   function get(key) {
     const item = entries.get(key)
     entries.delete(key)
-    if (!item || item.end<=now()) return undefined
+    if (!item || item.end<=clock()) { misses++; return undefined }
+    hits++
     entries.set(key,item)
     return item.value
   }
   function invalidate(tag) {
-    for (const [key,item] of entries) if (item.tags.includes(tag)) entries.delete(key)
+    let count=0
+    for (const [key,item] of entries) {
+      if (item.tags.includes(tag)) { entries.delete(key); count++ }
+    }
+    return count
   }
-  return {get,set,invalidate}
+  return {get,set,invalidate,read:get,write:set,evictTag:invalidate,
+    size(){purge();return entries.size},stats:()=>({hits,misses})}
 }
 function mayCache(response) {
-  return response.method==='GET' && response.status===200 && response.public===true &&
-    !response.user && !response.setCookie && !/private|no-store|no-cache/i.test(response.cacheControl || '')
+  if ('method' in response) {
+    return response.method==='GET' && response.status===200 && response.public===true &&
+      !response.user && !response.setCookie && !/private|no-store|no-cache/i.test(response.cacheControl || '')
+  }
+  if (response.secret) return {allowed:false,reason:'Salajast vastust ei salvestata',ttl:0}
+  if (response.perUser) return {allowed:false,reason:'Jagatud vahemälust võib vastus lekkida teisele kasutajale',ttl:0}
+  return {allowed:true,ttl:response.changesOften ? 5000 : 300000}
 }
-Object.assign(module.exports,{STRATEGIES,createStream,shouldClose,createCache,mayCache})
+module.exports.STRATEGIES=STRATEGIES
+module.exports.createStream=createStream
+module.exports.shouldClose=shouldClose
+module.exports.createCache=createCache
+module.exports.mayCache=mayCache
