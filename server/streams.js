@@ -2,11 +2,10 @@ import {createReadStream} from 'node:fs';
 import {readFile} from 'node:fs/promises';
 import {createInterface} from 'node:readline';
 import {Transform, Writable} from 'node:stream';
-import {pipeline} from 'node:stream/promises';
+import {pipeline, finished} from 'node:stream/promises';
 import {once} from 'node:events';
 import {StringDecoder} from 'node:string_decoder';
 
-// Lihtne CSV ilma jutumärkide ja päisereata.
 export async function allInMemory(file) {
   const buffer = await readFile(file);
   const rows = buffer.toString().split('\n');
@@ -20,18 +19,25 @@ export async function streamRows(file) {
 }
 export function csvToRows() {
   let rest = '';
+  let first = true;
   const decoder = new StringDecoder('utf8');
+  function add(stream,line) {
+    const clean = line.trimEnd();
+    const isHeader = first && clean === 'date,event,tickets';
+    first = false;
+    if (clean && !isHeader) stream.push(clean.split(','));
+  }
   return new Transform({
     readableObjectMode:true,
     transform(chunk, encoding, done) {
       const lines = (rest + decoder.write(chunk)).split('\n');
       rest = lines.pop();
-      for (const line of lines) this.push(line.trimEnd().split(','));
+      for (const line of lines) add(this,line);
       done();
     },
     flush(done) {
       rest += decoder.end();
-      if (rest) this.push(rest.trimEnd().split(','));
+      if (rest) add(this,rest);
       done();
     }
   });
@@ -52,13 +58,16 @@ export function sendAsStream(res,file) {
 }
 export async function writeWithBackpressure(output, pieces) {
   let pauses = 0;
+  let chunks = 0;
   for (const piece of pieces) {
+    chunks++;
     if (!output.write(piece)) {
       pauses++;
       await once(output,'drain');
     }
   }
+  const done = finished(output);
   output.end();
-  await once(output,'finish');
-  return pauses;
+  await done;
+  return {chunks,pauses};
 }

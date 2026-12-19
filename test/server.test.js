@@ -19,10 +19,10 @@ test('Aruanne ja sündmused',async t => {
   assert.equal(versionRange('^5.1.0'),'>=5.1.0 <6.0.0');
 });
 test('Seadistus',() => {
-  assert.throws(()=>readConfig({DB_URL:' '}),/DB_URL, APP_SECRET/);
+  assert.throws(()=>readConfig({DB_URL:' '}),/DB_URL, SESSION_SECRET/);
   const env = {DB_URL:'memory:',APP_SECRET:'näide'};
   assert.throws(()=>readConfig({...env,PORT:'70000'}),RangeError);
-  assert.equal(configForLog(readConfig(env)).secret,'***');
+  assert.equal(configForLog(readConfig(env)).sessionKey,'***');
 });
 test('Oodatav ja ootamatu viga',() => {
   const format = makeErrorResponse();

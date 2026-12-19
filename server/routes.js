@@ -1,44 +1,98 @@
 import {Router} from 'express';
-import {NotFound, Conflict, InvalidInput} from './errors.js';
+import {NotFound, Conflict, InvalidInput, RuntimeError} from './errors.js';
 
 export function createStore(events) {
-  return {events:structuredClone(events), orders:[], nextId:1};
+  const rows = structuredClone(events);
+  const orders = [];
+  let nextId = 9001;
+  return {
+    async events(search='') {
+      return rows.filter(row => row.name.toLowerCase().includes(search.toLowerCase()));
+    },
+    async event(id) { return rows.find(row=>row.id === id) || null; },
+    async updateEvent(id, changes) {
+      const row = rows.find(row=>row.id === id);
+      if (row) Object.assign(row,changes);
+      return row || null;
+    },
+    async orders() { return orders; },
+    async addOrder({event,qty}) {
+      const item = rows.find(row=>row.id === event);
+      if (qty > item.seats - item.sold) throw new Conflict(item.seats-item.sold);
+      item.sold += qty;
+      const order = {id:nextId++, event, qty};
+      orders.push(order);
+      return order;
+    },
+    async removeOrder(id) {
+      const index = orders.findIndex(order=>order.id === id);
+      if (index < 0) return false;
+      const [order] = orders.splice(index,1);
+      rows.find(row=>row.id===order.event).sold -= order.qty;
+      return true;
+    }
+  };
+}
+function itemId(value) {
+  const id = Number(value);
+  if (!/^\d+$/.test(value) || !Number.isSafeInteger(id) || id < 1) {
+    throw new RuntimeError(400,'Vigane tunnus');
+  }
+  return id;
 }
 export function eventRoutes(store) {
   const router = Router();
-  router.get('/', (req,res) => res.json(store.events));
-  router.get('/popular', (req,res) => res.json(store.events.filter(e => e.sold >= e.seats/2)));
-  router.get('/:id', (req,res) => {
-    const item = store.events.find(e => String(e.id) === req.params.id);
-    if (!item) throw new NotFound('Sündmus');
-    res.json(item);
+  router.get('/', async (req,res) => {
+    const search = typeof req.query.search === 'string' ? req.query.search : '';
+    res.json(await store.events(search));
+  });
+  router.get('/popular', async (req,res) => {
+    const rows = await store.events();
+    res.json(rows.filter(row => row.sold >= row.seats*0.8));
+  });
+  router.get('/:id', async (req,res) => {
+    const row = await store.event(itemId(req.params.id));
+    if (!row) throw new NotFound('Sündmus');
+    res.json(row);
+  });
+  router.patch('/:id', async (req,res) => {
+    const {name, price} = req.body || {};
+    const change = {};
+    if (name !== undefined) {
+      if (typeof name !== 'string' || !name.trim()) throw new InvalidInput('name');
+      change.name = name;
+    }
+    if (price !== undefined) {
+      if (!Number.isFinite(price) || price < 0) throw new InvalidInput('price');
+      change.price = price;
+    }
+    if (!Object.keys(change).length) throw new InvalidInput('name, price');
+    const row = await store.updateEvent(itemId(req.params.id),change);
+    if (!row) throw new NotFound('Sündmus');
+    res.json(row);
   });
   return router;
 }
 export function orderRoutes(store) {
   const router = Router();
-  router.post('/', (req,res) => {
+  router.post('/', async (req,res) => {
     const {event,qty} = req.body || {};
     if (!Number.isInteger(event) || event < 1) throw new InvalidInput('event');
     if (!Number.isInteger(qty) || qty < 1) throw new InvalidInput('qty');
-    const item = store.events.find(e => e.id === event);
-    if (!item) throw new NotFound('Sündmus');
+    const item = await store.event(event);
+    if (!item) throw new InvalidInput('event');
     if (qty > item.seats-item.sold) throw new Conflict(item.seats-item.sold);
-    const order = {id:store.nextId++, event, qty};
-    store.orders.push(order);
-    item.sold += qty;
+    const order = await store.addOrder({event, qty});
     res.location('/api/orders/'+order.id).status(201).json(order);
   });
-  router.get('/:id', (req,res) => {
-    const order = store.orders.find(o => String(o.id) === req.params.id);
+  router.get('/:id', async (req,res) => {
+    const id = itemId(req.params.id);
+    const order = (await store.orders()).find(o => o.id === id);
     if (!order) throw new NotFound('Ost');
     res.json(order);
   });
-  router.delete('/:id', (req,res) => {
-    const index = store.orders.findIndex(o => String(o.id) === req.params.id);
-    if (index < 0) throw new NotFound('Ost');
-    const [order] = store.orders.splice(index,1);
-    store.events.find(e => e.id === order.event).sold -= order.qty;
+  router.delete('/:id', async (req,res) => {
+    if (!await store.removeOrder(itemId(req.params.id))) throw new NotFound('Ost');
     res.status(204).end();
   });
   return router;

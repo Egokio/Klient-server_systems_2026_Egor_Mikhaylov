@@ -1,6 +1,6 @@
 # 4. Vead ja arendushügieen
 
-Algfaile ja õppejõu teste arhiivis ei olnud. Kasutasin slaidide põhjal tehtud õppenäiteid ja oma kontrolle.
+Vea tüüpe ja pärast päiseid vea edastamist kontrollisin kohalike testidega. Käitusvea tunneb ära runtimeError sildi järgi.
 
 RuntimeError eristab oodatavaid vigu. Puuduv kirje annab 404, vigane väli 422 ja vabade kohtade puudus 409. Kasutaja saab selgituse ja päringu ID. Kontrollisin, et 404, 409, 413 ja 422 vastuste ID-d olid ka serveri logis.
 

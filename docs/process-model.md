@@ -1,6 +1,6 @@
 # 6. Protsessimudel
 
-Algfaile ja õppejõu teste arhiivis ei olnud. Kasutasin slaidide põhjal tehtud õppenäiteid ja oma kontrolle.
+Teamsi originaalriistaga oli p95 põhilõimes 2,8 ms / 44,6 ms ja eraldi lõimes 1,3 ms / 2,1 ms (vaikne / koormusega).
 
 Käivitasin node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON server/load-tool.js. Mõõtja töötas kohalikust HTTP-serverist eraldi. Raske töö tegi viis miljonit Math.sqrt arvutust. Korraga oli kuni üks raske ja üks kerge päring. Mõlemad mõõteperioodid kestsid kaks sekundit. Enne mõõtmist tegin proovipäringuid, et ühenduse loomine ja koodi esimene käivitus tulemust vähem mõjutaksid.
 

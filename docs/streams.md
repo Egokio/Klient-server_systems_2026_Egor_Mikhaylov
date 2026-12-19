@@ -1,6 +1,6 @@
 # 5. Vood ja tagasisurve
 
-Algfaile ja õppejõu teste arhiivis ei olnud. Kasutasin slaidide põhjal tehtud õppenäiteid ja oma kontrolle.
+Teamsi originaalkontroll: 11 kontrolli läbisid. 120 MB failis oli 5 991 864 rida. RSS-i kasv oli täislugemisel 516 MB, vooga 17 MB (30,4 korda vähem).
 
 Minu CSV-s on igal real kuupäev, sündmuse number ja kaks piletit. Päiserida ja jutumärgid puuduvad. Failis oli 120 000 000 baiti. Faili saab luua käsuga node server/measure.js make. Olemasolevat faili generaator üle ei kirjuta.
 

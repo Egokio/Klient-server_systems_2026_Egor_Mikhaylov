@@ -1,11 +1,26 @@
 // Õppenäide täpsete kolmeosaliste versioonide jaoks.
-export function versionRange(spec) {
-  const match = /^([~^]?)(\d+)\.(\d+)\.(\d+)$/.exec(spec);
-  if (!match) throw new RangeError('Vigane versioon');
-  const [major, minor, patch] = match.slice(2).map(Number);
-  if (!match[1]) return '=' + spec;
-  let end = '0.0.' + (patch + 1);
-  if (match[1] === '^' && major > 0) end = (major + 1) + '.0.0';
-  else if (minor > 0 || match[1] === '~') end = major + '.' + (minor + 1) + '.0';
-  return '>=' + spec.slice(1) + ' <' + end;
+function parts(value) {
+  const row = /^(\d+)\.(\d+)\.(\d+)$/.exec(value);
+  if (!row) throw new RangeError('Vigane versioon');
+  return row.slice(1).map(Number);
+}
+function compare(a,b) {
+  for(let i=0; i<3; i++) {
+    if(a[i] !== b[i]) return a[i]-b[i];
+  }
+  return 0;
+}
+export function versionRange(spec, value) {
+  const prefix = ['^','~'].includes(spec[0]) ? spec[0] : '';
+  const lower = prefix ? spec.slice(1) : spec;
+  const [major, minor, patch] = parts(lower);
+  let upper;
+  if (prefix === '~') upper = [major,minor+1,0];
+  if (prefix === '^') {
+    upper = major > 0 ? [major+1,0,0] : minor > 0 ? [0,minor+1,0] : [0,0,patch+1];
+  }
+  if (value === undefined) return upper ? '>=' + lower + ' <' + upper.join('.') : '=' + lower;
+  const actual = parts(value);
+  const from = compare(actual,[major,minor,patch]);
+  return upper ? from >= 0 && compare(actual,upper) < 0 : from === 0;
 }

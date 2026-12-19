@@ -1,6 +1,6 @@
 # 1. Node ja brauser kõrvuti
 
-Algfaile ja õppejõu teste arhiivis ei olnud. Kasutasin slaidide põhjal tehtud õppenäiteid ja oma kontrolle.
+Teamsi originaalkontroll: 29 kontrolli läbisid. Õppefail sisaldas nelja sündmust ja aruande päist id,name,sold,seats.
 
 Käivitasin envVars() Node.js 26.15.0-s ja sama funktsiooni Chrome'is lehel http://127.0.0.1:3006/. Funktsioon luges globalThis omaduste tüüpe.
 

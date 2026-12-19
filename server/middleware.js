@@ -7,12 +7,19 @@ export function requestId(req,res,next) {
   res.set('X-Request-Id',req.id);
   next();
 }
-export function logger(req,res,next) {
-  const start = performance.now();
-  res.on('finish', () => console.log(req.id, req.method, res.statusCode, Math.round(performance.now()-start),'ms'));
-  next();
+export function logger(write=console.log) {
+  return (req,res,next) => {
+    const start = performance.now();
+    res.on('finish', () => {
+      const elapsed = (performance.now()-start).toFixed(1);
+      write(req.method + ' ' + req.originalUrl + ' ' + res.statusCode + ' ' + elapsed + ' ms ' + req.id);
+    });
+    next();
+  };
 }
-export function notFound(req,res,next) { next(new NotFound('Tee')); }
+export function notFound(req,res) {
+  res.status(404).json({err:'Tundmatu tee', route:req.originalUrl});
+}
 export function errorMiddleware(isDev) {
   const format = makeErrorResponse({isDev});
   return function handle(err,req,res,next) {
