@@ -39,19 +39,19 @@ test('Aadressi otsus ilma võrguühenduseta',async()=>{
   a.equal(answer.address,'93.184.216.34')
 })
 test('Päised ja seaded',()=>{
-  a.deepEqual(h.gradeHeaders(h.securityHeaders()),{missing:[],extra:[]})
+  a.deepEqual(h.gradeHeaders(h.securityHeaders()),{ok:true,missing:[],tooMuch:[]})
   a.ok(h.securityHeaders({https:true})['Strict-Transport-Security'])
   a.throws(()=>h.requireSecrets({},['CSRF_SECRET']),/CSRF_SECRET/)
-  a.equal(h.makeExample({PORT:'3012'}),'PORT=')
+  a.equal(h.makeExample({PORT:'3012'}),'PORT=3012')
 })
 test('Libisev aken testkellaga',()=>{
   let now=0
-  const allow=h.makeRateLimiter(()=>now)
-  for(let n=0;n<10;n++) a.ok(allow('buy','proov').ok)
-  a.deepEqual(allow('buy','proov'),{ok:false,retryAfter:60})
+  const allow=h.makeRateLimiter({...h.LIMITS.purchase,now:()=>now})
+  for(let n=0;n<10;n++) a.ok(allow.check('proov').allowed)
+  a.deepEqual(allow.check('proov'),{allowed:false,retryAfter:60})
   now=60000
-  a.ok(allow('buy','proov').ok)
-  a.equal(h.lockMs(10),60000)
+  a.ok(allow.check('proov').allowed)
+  a.equal(h.lockMs(5),60000)
 })
 test('Logis on ainult vajalik',()=>{
   const record={user:{id:1,name:'Õppeostja',email:'test@example.test'},status:200}

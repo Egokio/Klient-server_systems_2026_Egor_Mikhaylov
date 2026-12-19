@@ -2,25 +2,25 @@ const http=require('node:http')
 const {randomBytes}=require('node:crypto')
 const {escapeFor}=require('./xss')
 const {makeSecretRing,validate}=require('./csrf')
-const {securityHeaders,makeRateLimiter,requireSecrets}=require('./headers')
+const {securityHeaders,makeRateLimiter,LIMITS,requireSecrets}=require('./headers')
 const origin='http://localhost:3012'
 function start(){
   const local=process.env.NODE_ENV!=='production'
   if(!local) requireSecrets(process.env,['CSRF_SECRET'])
   const key=local?randomBytes(32):Buffer.from(process.env.CSRF_SECRET||'','base64')
   if(key.length<32) throw Error('Vajan vähemalt 32 baiti')
-  const ring=makeSecretRing(key),allow=makeRateLimiter()
+  const ring=makeSecretRing(key),limiter=makeRateLimiter(LIMITS.browsing)
   /** @type {Map<string,{end:number,comment:string}>} */
   const sessions=new Map()
   return http.createServer(async(req,res)=>{
-    for(const [name,value] of Object.entries(securityHeaders())) res.setHeader(name,value)
+    for(const [name,value] of Object.entries(securityHeaders({https:!local}))) res.setHeader(name,value)
     res.setHeader('Cache-Control','no-store')
     res.setHeader('Content-Type','text/html; charset=utf-8')
     /** @param {number} code @param {string} text */
     function send(code,text){res.statusCode=code;res.end(text)}
     if(req.headers.host!=='localhost:3012') return send(400,'Kontrolli aadressi')
-    const limit=allow('browse',req.socket.remoteAddress||'local')
-    if(!limit.ok){res.setHeader('Retry-After',limit.retryAfter);return send(429,'Proovi hiljem')}
+    const limit=limiter.check(req.socket.remoteAddress||'local')
+    if(!limit.allowed){res.setHeader('Retry-After',limit.retryAfter);return send(429,'Proovi hiljem')}
     const now=Date.now()
     for(const [key,s] of sessions) if(s.end<=now) sessions.delete(key)
     let id=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('__Host-c12='))?.slice(11)||''
