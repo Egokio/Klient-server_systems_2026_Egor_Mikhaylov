@@ -5,7 +5,7 @@ const events = [{id:1, name:'Sügiskontsert', start:'2026-10-04T19:00', seats:42
   {id:2, name:'Teatriõhtu', start:'2026-10-08T18:00', seats:60, sold:60}];
 let tries = 0;
 let orders = 0;
-const files = ['pilet.html','request.js','abort.js','api.js','sw.js'];
+const files = ['pilet.html','index.html','request.js','abort.js','api.js','sw.js'];
 
 async function handle(req,res) {
   const url = new URL(req.url, 'http://localhost:3055');
@@ -28,7 +28,10 @@ async function handle(req,res) {
     res.writeHead(200, {'Content-Type':'application/json'});
     return res.end('{');
   }
-  if (path === '/api/events') return send(200, q.has('empty') ? [] : events);
+  if (path === '/api/events') {
+    const search = (q.get('search') || '').toLowerCase();
+    return send(200, q.has('empty') ? [] : events.filter(event => event.name.toLowerCase().includes(search)));
+  }
   const event = events.find(item => path === '/api/events/' + item.id);
   if (event) return send(200, event);
   if (path === '/api/events/1/seatmap') return send(200, ['A1','A2']);
@@ -45,4 +48,4 @@ async function handle(req,res) {
 }
 http.createServer((req,res) => {
   handle(req,res).catch(() => {res.statusCode = 400; res.end();});
-}).listen(3055, '127.0.0.1');
+}).listen(Number(process.env.PORT ?? 3055), '127.0.0.1');
