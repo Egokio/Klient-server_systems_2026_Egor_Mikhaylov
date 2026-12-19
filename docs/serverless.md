@@ -18,3 +18,7 @@ C14 klassikalise Consumption-plaani näide kasutab miljonit kutset ja 200 ms tö
 PowerShelli Measure-Command mõõtis tühja Node’i protsessi käivituse ja lõpetamise ajaks 206,02 ms. Pilve külmkäivitust ei mõõtnud. Ooteajal võib tarbimispõhine teenus seiskuda. Uus kutse peab siis laadima koodi. Vähem sõltuvusi aitab, valmis eksemplarid võivad lisada kulu.
 
 Kolm käiku Dublini kaudu annavad Ex1 mudelis 60 ms. Kui serv on 30 km kaugusel, kulub 0,9 ms. Teoreetiline võit on 59,1 ms juhul, kui serv ei pöördu tagasi andmebaasi poole.
+
+## Järelkontroll Teamsi materjalidega
+
+Algne check-serverless.js andis 29/29. Kohalik palja Node protsessi mediaankäivitus oli 67 ms, mitte pilve külmkäivitus. Funktsiooni ei avaldatud.

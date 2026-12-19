@@ -1,19 +1,47 @@
-exports.LAYERS = ['andmed', 'ligipääs', 'kood', 'käituskeskkond', 'operatsioonisüsteem', 'riistvara']
-exports.whoManages = (model, layer) => {
-  const count = { IaaS: 5, PaaS: 3, FaaS: 3, SaaS: 2 }
-  if (!exports.LAYERS.includes(layer) || !Object.hasOwn(count, model)) throw Error('Tundmatu kiht või mudel')
-  return exports.LAYERS.indexOf(layer) < count[model] ? 'you' : 'provider'
+exports.LAYERS = ['network', 'hardware', 'virtualization', 'operating system', 'runtime', 'code', 'data', 'access']
+exports.MODELS = { iaas: 5, paas: 3, faas: 3, saas: 2 }
+exports.ALWAYS_YOURS = ['data', 'access']
+exports.yourLayers = model => {
+  const count = exports.MODELS[model.toLowerCase()]
+  if (!count) throw new RangeError('Tundmatu mudel')
+  return count
 }
-exports.PAAS_VS_FAAS = 'Veebiteenus töötab pidevalt. Tarbimispõhine funktsioon töötab kutse ajal.'
-exports.suitableModel = ({ os, ready, persistent, trigger }) => {
-  if (os) return 'IaaS'
-  if (ready) return 'SaaS'
-  return trigger && !persistent ? 'FaaS' : 'PaaS'
+exports.whoManages = (model, layer) => {
+  const index = exports.LAYERS.indexOf(layer)
+  if (index < 0) throw new RangeError('Tundmatu kiht')
+  return index >= exports.LAYERS.length - exports.yourLayers(model) ? 'you' : 'provider'
+}
+exports.PAAS_VS_FAAS = { lifetime: 'Teenuse protsess püsib, funktsioon töötab kutsel.', invoice: 'Funktsiooni hind sõltub kutsete arvust ja kestusest.' }
+exports.suitableModel = ({ own_os, readyMadeSolution, rareUse, persistentConnection }) => {
+  if (own_os) return 'iaas'
+  if (readyMadeSolution) return 'saas'
+  return rareUse && !persistentConnection ? 'faas' : 'paas'
 }
 exports.SPEED_OF_LIGHT_KM_S = 200000
-exports.minRttMs = km => 2 * km * 1000 / exports.SPEED_OF_LIGHT_KM_S
-// Kaugused on tuletatud C14 näite aegadest.
-exports.regions = personal => [ ['Gävle', 440, true], ['Amsterdam', 1460, true],
-  ['Dublin', 2000, true], ['Virginia', 7240, false], ['Singapur', 9270, false] ]
-  .filter(row => !personal || row[2]).sort((a, b) => a[1] - b[1])
-exports.BACKUP_RULE = 'Kontrolli ka varukoopia piirkonda ja ligipääsu.'
+exports.minRttMs = km => Math.round(2 * km * 10000 / exports.SPEED_OF_LIGHT_KM_S) / 10
+
+// Kaugused on L14 etteantud suurte ringjoonte järgi.
+exports.REGIONS = {
+  'sweden-central': { city: 'Gävle', km: 444, eu: true },
+  'west-europe': { city: 'Amsterdam', km: 1458, eu: true },
+  'north-europe': { city: 'Dublin', km: 2003, eu: true },
+  'east-us': { city: 'Virginia', km: 7239, eu: false },
+  'southeast-asia': { city: 'Singapur', km: 9269, eu: false }
+}
+exports.regionRtt = () => Object.entries(exports.REGIONS).map(([code, details]) => ({
+  code, ...details, rttMs: exports.minRttMs(details.km)
+})).sort((a, b) => a.km - b.km)
+exports.TIERS = {
+  zone: { protects: 'Kaitseb ühe hoone kao eest elektri või jahutuse rikke ajal.' },
+  region: { protects: 'Teine piirkond aitab kui kogu piirkond kaob, näiteks ulatusliku katastroofi ajal.' }
+}
+exports.ZONE_LIMIT = 'Mitu tsooni kaitseb tsooni, mitte piirkonna eest.'
+exports.isInEurope = code => {
+  if (!Object.hasOwn(exports.REGIONS, code)) throw new RangeError('Tundmatu piirkond')
+  return exports.REGIONS[code].eu
+}
+exports.pickRegion = ({ personalData }) => {
+  const choices = exports.regionRtt().filter(region => !personalData || exports.isInEurope(region.code))
+  return { ...choices[0], inChoice: choices.length }
+}
+exports.BACKUP_RULE = 'Varukoopia asukoht on sama juriidiline küsimus.'

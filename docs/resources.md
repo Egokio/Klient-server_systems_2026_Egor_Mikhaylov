@@ -18,3 +18,7 @@ Viie näidisressursi hulgast eemaldasin neli. Alles jäi appi. Rühma tühjendam
 Viis CLI näidet koostasin tekstina. Enne päris tööd tuleb kinnitada tellimus, piirkond, kulupiir ja rühma sisu. Saladus võib jääda käsuajaloosse. Kasutaksin hallatud identiteeti.
 
 [Microsofti nimereeglid](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/resource-name-rules)
+
+## Järelkontroll Teamsi materjalidega
+
+Algne check-resources.js läbis 27/27 kohalikku kontrolli. Viie ressursi mudelis jäi ükshaaval kustutades üks, rühma eemaldamise mudelis null. Azure ressursside käske ei käivitatud.

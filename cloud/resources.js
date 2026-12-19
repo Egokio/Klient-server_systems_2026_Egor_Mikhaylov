@@ -1,40 +1,69 @@
-exports.STUDENT_ACCOUNT = 'Üliõpilase krediit ei vaja kaarti. Krediidi lõppedes teenus peatub.'
-exports.GROUP = 'Ühise elueaga ressursid samasse rühma'
-exports.makeGroup = names => {
-  const items = new Set(names)
-  return { items, remove: name => items.delete(name), removeGroup: () => items.clear() }
+exports.STUDENT_ACCOUNT = {
+  card: 'Pangakaarti EI OLE vaja.', atEnd: 'Krediidi lõppedes teenused PEATUVAD.',
+  free_tiers: ['App Service', 'Functions', 'Storage', 'andmebaas']
 }
-// Õppenäide kasutab ainult ladina tähti.
-exports.NAME_RULES = {
-  group: /^(?!.*\.$)[a-zA-Z0-9_.()-]{1,90}$/,
-  storage: /^[a-z0-9]{3,24}$/,
-  app: /^(?!-)(?!.*-$)[a-zA-Z0-9-]{2,60}$/,
-  vault: /^(?!.*--)[a-zA-Z][a-zA-Z0-9-]{1,22}[a-zA-Z0-9]$/
+exports.GROUP = {
+  region: 'Piirkond ütleb METAANDMETE asukoha.', rule: 'Üks rühm tähendab üks katsetus.'
 }
-exports.checkName = (type, name) => exports.NAME_RULES[type].test(name)
-exports.makeRegistry = taken => {
-  const names = new Set(taken.map(name => name.toLowerCase()))
-  return name => {
-    const key = name.toLowerCase()
-    if (names.has(key)) return false
-    names.add(key)
-    return true
+exports.makeGroup = resources => {
+  const active = new Set(resources.map(item => item.name))
+  return {
+    deleteOneByOne(names) { for (const name of names) active.delete(name); return [...active] },
+    deleteGroup() { active.clear(); return [...active] },
+    aliveCount: () => active.size
   }
 }
-exports.ACRONYMS = { storage: 'st', group: 'rg', app: 'app', vault: 'kv' }
-exports.makeName = (type, project, env) => {
-  const name = [exports.ACRONYMS[type], project, env].join(type === 'storage' ? '' : '-').toLowerCase()
-  if (!exports.checkName(type, name)) throw Error('Vigane nimi')
-  return name
+exports.NAME_RULES = {
+  resourceGroup: { min: 1, max: 90, form: /^(?!.*\.$)[a-zA-Z0-9_.()-]+$/, global: false },
+  storageAccount: { min: 3, max: 24, form: /^[a-z0-9]+$/, global: true, why: 'Nimi on osa domeenist.' },
+  webApp: { min: 2, max: 60, form: /^(?!-)(?!.*-$)[a-zA-Z0-9-]+$/, global: true },
+  keyVault: { min: 3, max: 24, form: /^(?!.*--)[a-zA-Z][a-zA-Z0-9-]*[a-zA-Z0-9]$/, global: true }
 }
-exports.CLEANUP_RULE = 'Enne rühma kustutamist kontrolli tellimust ja rühma sisu.'
-// Ainult näidistekst. Käske ei käivitata.
-exports.azCmd = (action, group) => {
-  if (!/^[a-z0-9-]{1,90}$/.test(group)) throw Error('Vigane rühm')
-  return {
-    account: 'az account show', groups: 'az group list',
-    create: 'az group create --location westeurope --name ' + group,
-    list: 'az resource list --resource-group ' + group,
-    remove: 'az group delete --name ' + group
-  }[action]
+exports.checkName = (type, name) => {
+  const rule = exports.NAME_RULES[type]
+  if (!rule) throw new RangeError('Tundmatu ressursi tüüp')
+  const errors = []
+  if (name.length < rule.min || name.length > rule.max) errors.push('pikkus ' + name.length)
+  if (!rule.form.test(name)) errors.push('lubamatu märk')
+  return { ok: !errors.length, errors }
+}
+exports.makeRegistry = taken => {
+  const active = new Set(taken.map(name => name.toLowerCase()))
+  return { attempt(name) {
+    const key = name.toLowerCase()
+    const free = !active.has(key)
+    active.add(key)
+    return { free }
+  } }
+}
+exports.ACRONYMS = {
+  'north-europe': 'neu', 'west-europe': 'weu', 'sweden-central': 'swc',
+  resourceGroup: 'rg', storageAccount: 'st', webApp: 'app', keyVault: 'kv'
+}
+exports.makeName = ({ type, project, env, region }) => {
+  const prefix = exports.ACRONYMS[type], area = exports.ACRONYMS[region]
+  if (!prefix || !area) throw new RangeError('Tundmatu tüüp või piirkond')
+  const parts = [prefix, project, env, area]
+  const name = parts.join(type === 'storageAccount' ? '' : '-').toLowerCase()
+  return { name, ...exports.checkName(type, name) }
+}
+exports.CLEANUP_RULE = 'Enne az group delete käsku kontrolli tellimust ja rühma sisu.'
+exports.azCmd = (action, { group, region, name, keys } = {}) => {
+  // Näidiskäsud. Rakendus ei käivita käske ega kuva võtit.
+  const allowed = (value, label) => {
+    if (!/^[a-zA-Z0-9_-]+$/.test(value ?? '')) throw new RangeError('Vigane ' + label)
+    return value
+  }
+  switch (action) {
+    case 'account': return 'az account show'
+    case 'group': return 'az group create --name ' + allowed(group, 'rühm') + ' --location ' + allowed(region, 'piirkond')
+    case 'storage': return 'az storage account create --name ' + allowed(name, 'nimi') +
+      ' --resource-group ' + allowed(group, 'rühm') + ' --location ' + allowed(region, 'piirkond') + ' --sku Standard_LRS'
+    case 'settings':
+      if (!Array.isArray(keys) || !keys.length) throw new RangeError('Puuduvad võtmete nimed')
+      return 'az webapp config appsettings set --name ' + allowed(name, 'nimi') + ' --resource-group ' +
+        allowed(group, 'rühm') + ' --settings @secret-settings.json'
+    case 'remove': return 'az group delete --name ' + allowed(group, 'rühm') + ' --yes --no-wait'
+    default: throw new RangeError('Tundmatu käsk')
+  }
 }

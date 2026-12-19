@@ -26,3 +26,7 @@ C14 näite aegadest tuletasin kaugused. Arvutus on 2 × km / 200 000 × 1000 ms.
 | Singapur | 9270 | 92,7 |
 
 Kaablid ja võrguseadmed lisavad aega. Näite EL-i asukohanõue jätab alles kolm esimest, ilma piiranguta kõik viis. Kontrollida tuleb ka varukoopiaid, logisid ja lepinguid.
+
+## Järelkontroll Teamsi materjalidega
+
+Pärast Teamsi materjalide saamist kasutasin piirkondade päris lähteandmeid ja kaheksat vastutuskihti. Algne check-models.js andis 28/29: ühe piirkonna rikke kirjelduse sõnastuskontroll jäi punaseks. Kohalik edasi-tagasi käik oli 1,32 ms.

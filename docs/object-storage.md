@@ -22,3 +22,7 @@ Näites on kahe päeva faili arvestus Hot 2, Cool 30, Cold 90 ja Archive 180 pä
 Koodis olev võti on halb valik. Keskkonnamuutuja eraldab võtme koodist. Key Vault haldab saladust. Hallatud identiteet võimaldab Azure’is töötada ilma rakendusse salvestatud võtmeta. Väljaspool kasutaksin arendaja Entra ID-d. Testi logiobjektis oli ainult meetod.
 
 [Salvestustasemed](https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview) · [Hinnad](https://prices.azure.com/api/retail/prices)
+
+## Järelkontroll Teamsi materjalidega
+
+Täpsustasin Teamsi ülesande järgi allalaadimise ja üleslaadimise lubade mudelit ning logi redigeerimist. Uus kohalik mudeli test läbis. Algne Azurite test ei käivitunud selles järelkontrollis.

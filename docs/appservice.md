@@ -24,3 +24,7 @@ Ilma DB_URL ja APP_SECRET väärtusteta peatus server ootuspäraselt. Ajutiste n
 Fail cloud/appservice.json on ARM-i näidis. Kontrollisin kohalikult HTTPS-i nõuet, suletud avalikku võrku ja tervisekontrolli teed. Azure’i valideerimist ei teinud. Edaspidi on vaja kinnitatud Linuxi plaani West Europe’is, vaba nime, toetatud Node’i versiooni kontrolli, privaatset võrku, Key Vaulti viiteid DB_URL ja APP_SECRET jaoks ning koodi eraldi avaldamist. PORT tuleb platvormilt. Enne pesade vahetust tuleb kontrollida tervist ja siduda andmebaasi seaded pesaga.
 
 [Node App Service’is](https://learn.microsoft.com/en-us/azure/app-service/configure-language-nodejs)
+
+## Järelkontroll Teamsi materjalidega
+
+Teamsi näidise järgi lisasin pesade erinevuste eelvaate ja IPv4 vahemikud. Kohalik kontroll läbis. Algne check-hosting.js kasutab Dockerit ja taastab MySQL koopia eraldi baasi; seda siin ei käivitatud. Ülal on ainult SQLite mõõtmine.

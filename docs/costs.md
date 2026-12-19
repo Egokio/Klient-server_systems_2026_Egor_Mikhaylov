@@ -22,3 +22,7 @@ Kui masin teenindab 100 päringut sekundis ja üks on varuks, vajab 1 päring se
 Allikas on [Azure Retail Prices API](https://prices.azure.com/api/retail/prices), armRegionName westeurope, EUR, Consumption. Azure App Service Premium v3 Plan - Linux, P1 v3 App maksis hinnakirjas 0,1623 eurot tunnis. Eeldasin nelja masinat 730 tunniks. Test andis 473,92 eurot. Väljuva liikluse näites kasutasin Rtn Preference MGN, Standard Data Transfer Out. Kui 100 GB tasuta osa on alles, lisab 150 GB korral 50 × 0,0793 eurot. Ümardasin lõpus ja sain kokku 477,88 eurot. See ei sisalda andmebaasi, seiret ega muid teenuseid.
 
 See on arvutus. Azure’i arvet ega päris koormust ei mõõtnud. Eelarvehoiatus ei peata teenust. Pärast katset tuleb kontrollida ressursse, eemaldada ainult katseks loodud rühm ja vaadata kulud üle.
+
+## Järelkontroll Teamsi materjalidega
+
+Algne check-monitoring.js andis 36/36. Proovivõtt 5% koos itemCount kaaluga andis mudelis 100 000 päringut ja kuu kulu arvutus 44,10 EUR. Azure arveldamist ei muudetud.

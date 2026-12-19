@@ -11,11 +11,11 @@ test('Ex1 – kihid ja kohalik HTTP', async () => {
   for (const [model, n] of Object.entries({ IaaS: 5, PaaS: 3, FaaS: 3, SaaS: 2 })) {
     const own = m.LAYERS.filter(layer => m.whoManages(model, layer) === 'you')
     assert.equal(own.length, n)
-    assert.deepEqual(own.slice(0, 2), ['andmed', 'ligipääs'])
+    assert.deepEqual(own.slice(-2), ['data', 'access'])
   }
-  assert.equal(m.suitableModel({ persistent: true, trigger: true }), 'PaaS')
-  assert.equal(m.regions(true).length, 3)
-  assert.deepEqual(m.regions(false).map(row => m.minRttMs(row[1])), [4.4, 14.6, 20, 72.4, 92.7])
+  assert.equal(m.suitableModel({ persistentConnection: true, rareUse: true }), 'paas')
+  assert.equal(m.pickRegion({ personalData: true }).inChoice, 3)
+  assert.deepEqual(m.regionRtt().map(row => row.rttMs), [4.4, 14.6, 20, 72.4, 92.7])
   const server = require('node:http').createServer((req, res) => res.end('OK'))
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   try {
@@ -28,22 +28,22 @@ test('Ex1 – kihid ja kohalik HTTP', async () => {
 })
 
 test('Ex2 – ressursid', () => {
-  const group = r.makeGroup(['app', 'plan', 'db', 'storage', 'appi'])
-  for (const name of ['app', 'plan', 'db', 'storage']) group.remove(name)
-  assert.deepEqual([...group.items], ['appi'])
-  group.removeGroup()
-  assert.equal(group.items.size, 0)
-  for (const type of ['group', 'app', 'vault', 'storage']) {
-    assert.ok(r.checkName(type, r.makeName(type, 'pilet', 'dev')))
+  const group = r.makeGroup(['app', 'plan', 'db', 'storage', 'appi'].map(name => ({ name })))
+  assert.deepEqual(group.deleteOneByOne(['app', 'plan', 'db', 'storage']), ['appi'])
+  group.deleteGroup()
+  assert.equal(group.aliveCount(), 0)
+  for (const type of ['resourceGroup', 'webApp', 'keyVault', 'storageAccount']) {
+    assert.ok(r.makeName({ type, project: 'pilet', env: 'dev', region: 'north-europe' }).ok)
   }
-  for (const [type, name] of [['app', '-app'], ['storage', 'St'], ['storage', 'st-a'], ['vault', 'a--b'], ['group', 'rg.']]) {
-    assert.equal(r.checkName(type, name), false)
+  for (const [type, name] of [['webApp', '-app'], ['storageAccount', 'St'], ['storageAccount', 'st-a'],
+    ['keyVault', 'a--b'], ['resourceGroup', 'rg.']]) {
+    assert.equal(r.checkName(type, name).ok, false)
   }
-  const reserve = r.makeRegistry(['vana'])
-  assert.equal(reserve('vana'), false)
-  assert.ok(reserve('uus'))
-  assert.equal(reserve('UUS'), false)
-  for (const action of ['account', 'groups', 'create', 'list', 'remove']) assert.ok(r.azCmd(action, 'rg-pilet-dev').startsWith('az '))
+  const registry = r.makeRegistry(['vana'])
+  assert.equal(registry.attempt('vana').free, false)
+  assert.ok(registry.attempt('uus').free)
+  assert.equal(registry.attempt('UUS').free, false)
+  assert.ok(r.azCmd('group', { group: 'rg-pilet-dev', region: 'northeurope' }).startsWith('az '))
 })
 
 test('Ex3 – pesad, võrk ja varukoopia', async () => {
@@ -52,18 +52,17 @@ test('Ex3 – pesad, võrk ja varukoopia', async () => {
   assert.equal(site.properties.publicNetworkAccess, 'Disabled')
   assert.equal(site.properties.siteConfig.healthCheckPath, '/api/health')
   const slots = {
-    prod: { VERSION: 'v1', DB_HOST: 'prod.mysql', DB_NAME: 'pilet', MODE: 'prod' },
-    stage: { VERSION: 'v2', DB_HOST: 'test.mysql', DB_NAME: 'test', MODE: 'dev' }
+    production: { VERSION: 'v1', DB_HOST: 'prod.mysql', DB_NAME: 'pilet', MODE: 'prod' },
+    staging: { VERSION: 'v2', DB_HOST: 'test.mysql', DB_NAME: 'test', MODE: 'dev' }
   }
   const sticky = ['DB_HOST', 'DB_NAME', 'MODE']
   assert.throws(() => h.readSettings({}, sticky))
   const preview = h.swapPreview(slots, [])
-  assert.equal(Object.keys(preview).filter(key => preview[key] !== slots.prod[key]).length, 4)
-  h.makeSlots(slots, sticky).swap()
-  assert.equal(slots.prod.VERSION, 'v2')
-  assert.equal(slots.prod.DB_HOST, 'prod.mysql')
-  assert.equal(h.allowed('192.0.2.2', ['192.0.2.1']), false)
-  assert.ok(h.allowed('192.0.2.2', ['192.0.2.1', '192.0.2.2']))
+  assert.equal(preview.length, 4)
+  assert.deepEqual(h.swapPreview(slots, sticky), [{ setting: 'VERSION', from: 'v1', to: 'v2' }])
+  const ranges = [{ name: 'test', from: '192.0.2.1', end: '192.0.2.2' }]
+  assert.equal(h.ipAllowed('192.0.2.3', ranges).allowed, false)
+  assert.equal(h.ipAllowed('192.0.2.2', ranges).rule, 'test')
   const { DatabaseSync, backup } = require('node:sqlite')
   const fs = require('node:fs')
   const path = require('node:path')
@@ -90,10 +89,11 @@ test('Ex3 – pesad, võrk ja varukoopia', async () => {
 })
 
 test('Ex4 – säilitus ja õigused', () => {
-  assert.deepEqual(Object.keys(b.STORAGE_TIERS).map(tier => b.actualRetention(tier, 2)), [2, 30, 90, 180])
+  assert.deepEqual(Object.keys(b.STORAGE_TIERS).map(tier => b.actualRetention(tier, 2).billed), [2, 30, 90, 180])
   assert.equal(b.storageCost(1, 2, 0.0179).toFixed(6), '0.001193')
-  assert.equal(b.pickTier({}), 'private')
-  assert.deepEqual(b.logInfo({ inAzure: true, key: crypto.randomUUID() }), { method: 'hallatud identiteet' })
+  assert.equal(b.pickTier({}), 'privateBox')
+  assert.equal(b.bestConnection({ azureInside: true }).how, 'hallatud identiteet')
+  assert.equal(b.maskSecret('AccountName=example;AccountKey=demo'), 'AccountName=example;AccountKey=***')
 })
 
 test('Ex4 – Azurite', { skip: process.env.C14_BLOB !== 'yes' }, async () => {
@@ -101,7 +101,7 @@ test('Ex4 – Azurite', { skip: process.env.C14_BLOB !== 'yes' }, async () => {
   const service = BlobServiceClient.fromConnectionString('UseDevelopmentStorage=true')
   assert.equal(new URL(service.url).hostname, '127.0.0.1')
   const data = Buffer.from('Piletikassa')
-  for (const level of b.ACCESS_LEVELS) {
+  for (const level of ['private', 'blob', 'container']) {
     const container = service.getContainerClient('pilet-' + crypto.randomUUID())
     await container.create(level === 'private' ? {} : { access: level })
     try {
@@ -114,8 +114,8 @@ test('Ex4 – Azurite', { skip: process.env.C14_BLOB !== 'yes' }, async () => {
       assert.equal(list.ok, level === 'container')
       if (level !== 'private') continue
       async function request(permission, method, time) {
-        const policy = b.makeSasPolicy(permission, 5, time)
-        const url = await file.generateSasUrl({ ...policy, permissions: BlobSASPermissions.parse(permission) })
+        const policy = b.makeSasPolicy({ activity: permission === 'r' ? 'download' : 'upload' })
+        const url = await file.generateSasUrl({ expiresOn: new Date(time + policy.lengthMin * 60_000), permissions: BlobSASPermissions.parse(policy.permissions) })
         const options = method === 'PUT' ? { method, headers: { 'x-ms-blob-type': 'BlockBlob' }, body: data } : {}
         return (await fetch(url, options)).status
       }
@@ -128,28 +128,27 @@ test('Ex4 – Azurite', { skip: process.env.C14_BLOB !== 'yes' }, async () => {
 })
 
 test('Ex5 – kaks väljundit ja arvutus', async () => {
-  const tickets = [], messages = []
-  const run = f.makeFunction({ save: x => tickets.push(x), enqueue: x => messages.push(x) })
-  await run({ id: 1 })
-  assert.deepEqual(tickets, [{ id: 1 }])
-  assert.deepEqual(messages, [{ orderId: 1 }])
-  const job = { ms: 200, calls: 1000000 }
-  assert.equal(f.gbSeconds({ ...job, mb: 128 }), 25000)
-  assert.equal(f.gbSeconds({ ...job, mb: 512 }), 100000)
-  assert.equal(f.suitableRuntime({ file: true }), 'Node')
+  const jobWithBindings = f.makeFunction({ trigger: 'http', outputs: ['ticket', 'message'] })
+  const result = await jobWithBindings.start({ id: 1 }, ({ id }) => ({ ticket: { id }, message: { orderId: id } }))
+  assert.deepEqual(result, { ticket: { id: 1 }, message: { orderId: 1 } })
+  const job = { lengthMs: 200, calls: 1000000 }
+  assert.equal(f.gbSeconds({ ...job, memMb: 128 }), 25000)
+  assert.equal(f.gbSeconds({ ...job, memMb: 512 }), 100000)
+  assert.match(f.suitableRuntime({ needsFile: true }), /^Node/)
   assert.equal((3 * (m.minRttMs(2000) - m.minRttMs(30))).toFixed(1), '59.1')
 })
 
 test('Ex6 – koormus ja kulu', () => {
-  const rows = Array(5000).fill({ itemCount: 20 })
-  assert.deepEqual(monitor.sampling(rows), { naive: 5000, total: 100000 })
-  assert.equal(monitor.countingError(5000, 100000), 95)
-  assert.equal(monitor.countingError(5000, 5000), 0)
-  const env = { pool: 10, limit: 50 }
-  const rules = [{ min: 1 }, { min: 2, max: 4, cooldown: 5 }, { min: 2, max: 6, cooldown: 5 }]
-  assert.deepEqual(rules.map(rule => monitor.reviewScaleRule(rule, env).length), [4, 0, 1])
-  assert.deepEqual([1, 500].map(n => monitor.instancesNeeded(n, 100)), [2, 6])
-  assert.deepEqual(monitor.doesScale({ session: 'local' }), ['session'])
-  const max = monitor.maxMonthCost(4, 0.1623)
-  console.log('EUR', max.toFixed(2), monitor.spendPerMonth(max, 150, 0.0793).toFixed(2))
+  const sample = { eventCount: 100000, percent: 5 }
+  assert.deepEqual(monitor.sampling(sample), { still: 5000, naiveList: 5000, scaledList: 100000 })
+  assert.equal(monitor.countingError(sample), 95)
+  assert.equal(monitor.countingError({ ...sample, percent: 100 }), 0)
+  const env = { startMin: 3, poolSize: 10, dbConnections: 50 }
+  const cooldown = { outCooldownMin: 5, inCooldownMin: 10 }
+  const rules = [{ min: 1, outCooldownMin: 0, inCooldownMin: 0 }, { min: 2, max: 4, ...cooldown }, { min: 2, max: 6, ...cooldown }]
+  assert.deepEqual(rules.map(rule => monitor.reviewScaleRule(rule, env).problems.length), [4, 0, 1])
+  assert.deepEqual([1, 500].map(n => monitor.instancesNeeded({ requestsPerSecond: n, perInstance: 100 })), [2, 6])
+  assert.equal(monitor.doesScale({ sessionsInMemory: true }).scales, false)
+  assert.equal(monitor.maxMonthCost({ max: 4, eurPerInstanceDay: 0.4 }), 48)
+  assert.equal(monitor.spendPerMonth({ appServiceEurPerDay: 0.4, dbEurPerDay: 0.5, storageGb: 50, outputGb: 300 }).total, 44.1)
 })
