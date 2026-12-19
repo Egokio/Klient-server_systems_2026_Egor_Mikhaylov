@@ -16,3 +16,7 @@ Kõik 2000 juhuslikku 256-bitist tunnust olid erinevad. Uus sisselogimine andis 
 Väljalogimisel saadan sama nime ja ulatusega küpsise, mille Max-Age on 0. Server kustutab ka kirje. Eesliidet kontrollib brauser küpsise vastuvõtmisel.
 
 Katses olid localhosti pordid 3000 ja 5173 sama sait. Protokolli muutmisel sai saidist teine sait. Testkellaga aegus sessioon 30 minuti tegevusetuse järel. 12 tunni piiri ei pikenda ka aktiivne kasutus. Näite Map kaob serveri sulgemisel.
+
+## Algmaterjaliga korduskontroll
+
+Sessioonile saab määrata lühema kestuse nii hoidlas kui küpsises. Hoidla ei pikenda absoluutset tähtaega lugemisel ja koristab aegunud kirje järgmisel lugemisel. Aegumise otsus eristab puuduva kirje, absoluutset tähtaega ja tegevusetust. Kontrollisin uuesti ajastatud sessiooni, sisselogimisel vahetuvat tunnust ja küpsise ulatust oma kohalike tavajuhtumitega.

@@ -44,7 +44,7 @@ test('Sessioon',()=>{
   a.ok(store.read(other))
   time=s.LIFETIME.idle
   a.equal(store.read(other),null)
-  a.equal(s.isValid({created:0,last:43200000},43200000),false)
+  a.equal(s.isValid({expires:43200000,last:43200000},{now:43200000}).valid,false)
   for(const part of ['__Host-session=','Path=/','HttpOnly','Secure','SameSite=Lax']){
     a.ok(s.cookieLine(id).includes(part)&&s.clearLine().includes(part))
   }
