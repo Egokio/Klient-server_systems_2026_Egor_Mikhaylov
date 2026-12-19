@@ -21,3 +21,21 @@ Sündmusel 3 oli märkus „vana“. PUT asendab muudetavad andmed. Kui saadan n
 Korduv POST võib teha topeltostu. Selle vältimiseks võiks server hoida koos päringuga selle võtit ja vastust. Sama võtme ja sisuga päring saaks eelmise vastuse. Seda siin ei rakendatud.
 
 Kui price eurodes asendub väljaga priceCents, teen /api/v2. Hoian v1 alles, kuni klient oskab sente eurodeks teisendada.
+
+## Sündmuse kustutamine: kavand ja töötav näide
+
+C07 ülesande 2 slaid näitab sündmuse kustutamist kujul
+`DELETE /api/events/{id}`; kohaliku versioonitud API korral oleks aadress
+`DELETE /api/v1/events/{id}`.
+
+Kavandatud reeglid: sisselogimata kasutaja saab 401, puuduv sündmus annab
+404 ja teise korraldaja sündmuse kustutamine annab 403. Kustutamist tohib
+lubada ainult siis, kui serveri kontrollitud identiteet vastab sündmuse
+korraldaja ID-le. Kui sündmusel on juba ostud, tagastab API 409 ja säilitab
+nii sündmuse kui ka ostud. Lubatud kustutamise vastus on 204 ilma kehata.
+
+C07 õppeandmed ei sisalda sündmuse korraldaja ID-d ja selles näites ei ole
+sisselogimist. Seepärast ei ole DELETE praegu registreeritud. Töötav API
+vastab sellele meetodile 405 ning `Allow` näitab ainult rakendatud
+meetodeid: GET, HEAD, PUT, PATCH ja OPTIONS. Kustutamise lisamiseks
+on esmalt vaja sisselogimist ja korraldaja seost konkreetse sündmusega.
